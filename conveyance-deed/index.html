@@ -4,13 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HSVP Conveyance Deed Generator – Form D with Stamp Duty | Anjani Real Heights</title>
-<meta name="description" content="Fill the HSVP conveyance deed (Form D, Regulation 20) online, calculate e-stamp duty (7% male, 5% female, rounded to Rs 100) and download it as PDF or Word. Free, runs in your browser.">
+<meta name="description" content="Fill the HSVP conveyance deed (Form D, Regulation 20) online, calculate e-stamp duty (7% male, 5% female, 6% joint, rounded to Rs 100) and download it as PDF or Word. Free, runs in your browser.">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://anjanirealheights.com/conveyance-deed/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Anjani Real Heights">
 <meta property="og:title" content="HSVP Conveyance Deed Generator – Form D with Stamp Duty | Anjani Real Heights">
-<meta property="og:description" content="Fill the HSVP conveyance deed (Form D, Regulation 20) online, calculate e-stamp duty (7% male, 5% female, rounded to Rs 100) and download it as PDF or Word. Free, runs in your browser.">
+<meta property="og:description" content="Fill the HSVP conveyance deed (Form D, Regulation 20) online, calculate e-stamp duty (7% male, 5% female, 6% joint, rounded to Rs 100) and download it as PDF or Word. Free, runs in your browser.">
 <meta property="og:image" content="https://anjanirealheights.com/assets/img/office-front.webp">
 <meta property="og:url" content="https://anjanirealheights.com/conveyance-deed/">
 <meta name="twitter:card" content="summary_large_image">
@@ -70,7 +70,14 @@
           <div class="df"><label for="fRel">Relation</label><select id="fRel"><option value="S/O">S/O (son of)</option><option value="W/O">W/O (wife of)</option><option value="D/O">D/O (daughter of)</option></select></div>
           <div class="df"><label for="fRelName">Father’s / husband’s name</label><input id="fRelName" type="text" placeholder="e.g. Ramesh Chander Jain" autocomplete="off" ></div>
           <div class="df df-full"><label for="fAddr">Address (R/O)</label><input id="fAddr" type="text" placeholder="e.g. House 123, Sector 14, Hisar" autocomplete="off" ></div>
-          <div class="df"><label for="fGender">Gender (for stamp duty)</label><select id="fGender"><option value="male">Male – 7%</option><option value="female">Female – 5%</option></select></div>
+          <div class="df"><label for="fGender">Gender (for stamp duty)</label><select id="fGender"><option value="male">Male – 7%</option><option value="female">Female – 5%</option><option value="joint">Joint (husband &amp; wife) – 6%</option></select></div>
+        </div></fieldset>
+
+        <fieldset class="dset" id="jointBox" hidden><legend>Second transferee (joint)</legend><div class="dgrid">
+          <div class="df df-full"><label for="f2Name">Name <b>*</b></label><input id="f2Name" type="text" placeholder="e.g. Ramesh Chander Jain" autocomplete="off" ></div>
+          <div class="df"><label for="f2Rel">Relation</label><select id="f2Rel"><option value="S/O">S/O (son of)</option><option value="W/O">W/O (wife of)</option><option value="D/O">D/O (daughter of)</option></select></div>
+          <div class="df"><label for="f2RelName">Father’s / husband’s name</label><input id="f2RelName" type="text" placeholder="e.g. Sh. Chatter Singh Jain" autocomplete="off" ></div>
+          <p class="df-full tot-words" style="color:var(--text-light);font-weight:500">Both transferees are shown at the address entered above.</p>
         </div></fieldset>
 
         <fieldset class="dset"><legend>Plot &amp; price</legend><div class="dgrid">
@@ -159,6 +166,6 @@
 <a class="waFloat" href="https://wa.me/919306766244" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">💬</a>
 <script src="/assets/js/common.js?v=1" defer></script>
 
-<script src="/assets/js/deed.js?v=1" defer></script>
+<script src="/assets/js/deed.js?v=2" defer></script>
 </body>
 </html>

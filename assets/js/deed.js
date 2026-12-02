@@ -39,15 +39,18 @@
     var v = String($("fTotal").value || "").replace(/[^\d]/g, "");
     return v ? parseInt(v, 10) : 0;
   }
-  function rate() { return $("fGender").value === "female" ? 5 : 7; }
+  function rate() { var g = $("fGender").value; return g === "female" ? 5 : g === "joint" ? 6 : 7; }
   function stampDuty(total, r) { return Math.ceil((total * r) / 10000) * 100; } /* rounded UP to the next Rs 100 */
   function blank(v, n) { v = up(v); return v || new Array(n || 12).join("_"); }
 
   /* ---------- read form ---------- */
   function data() {
     var total = amount(), r = rate();
-    var tr = blank($("fName").value, 20) + " " + $("fRel").value + " " + blank($("fRelName").value, 16) +
-      " R/O " + blank($("fAddr").value, 30) + ", HARYANA";
+    var p1 = blank($("fName").value, 20) + " " + $("fRel").value + " " + blank($("fRelName").value, 16);
+    var joint = $("fGender").value === "joint";
+    var tr = joint
+      ? p1 + " AND " + blank($("f2Name").value, 20) + " " + $("f2Rel").value + " " + blank($("f2RelName").value, 16) + " BOTH R/O " + blank($("fAddr").value, 30) + ", HARYANA"
+      : p1 + " R/O " + blank($("fAddr").value, 30) + ", HARYANA";
     var w = function (i) {
       return {
         line1: blank($("w" + i + "Name").value, 20) + " " + $("w" + i + "Rel").value + " SH " + blank($("w" + i + "Father").value, 16),
@@ -79,36 +82,36 @@
     p("Total cost Rs. " + (d.total ? inr(d.total) : "________") + "/-", { bold: true });
     p("Stamp Duty Paid: Rs " + (d.duty ? inr(d.duty) : "________") + "/-", { bold: true, gap: 10 });
     p("DEED OF CONVEYANCE OF BUILDING/SITE SOLD BY ALLOTMENT | AUCTION.", { bold: true, align: "justify" });
-    p("This deed of conveyance made the ____ day of _________, " + d.year + " between the Haryana Shehri Vikas Pradhikaran acting through the Estate Officer (here in after called the vendor) of the one part and " + d.tr + " (here in after called the Transferee) of the other part.", { bold: true, align: "justify" });
-    p("Where as the land here in after described and intended to be hereby conveyed was owned by the vendor in full proprietary right.", { align: "justify" });
-    p("AND WHEREAS the vendor has pursuance of his/her application dated " + d.appDate + " made under sub-regulation(1) of regulation 5 of the Haryana Urban Development(Disposal of Land and Buildings) Regulations, 1978(here in after referred to as the said Regulations) to be used as a site for Commercial/Industrial/Residential purpose in the urban area of " + d.plot + ".", { align: "justify" });
+    p("This deed of conveyance made the ____ day of _________, " + d.year + " between the Haryana Shehri Vikas Pradhikaran acting through the Estate Officer (hereinafter called the vendor) of the one part and " + d.tr + " (hereinafter called the Transferee) of the other part.", { bold: true, align: "justify" });
+    p("Whereas the land hereinafter described and intended to be hereby conveyed was owned by the vendor in full proprietary right.", { align: "justify" });
+    p("AND WHEREAS the vendor in pursuance of his/her application dated " + d.appDate + " made under sub-regulation (1) of regulation 5 of the Haryana Urban Development (Disposal of Land and Buildings) Regulations, 1978 (hereinafter referred to as the said Regulations) to be used as a site for Commercial/Industrial/Residential purpose in the urban area of " + d.plot + ".", { align: "justify" });
     p("AND WHEREAS the vendor has fixed the tentative price of the said land sold by allotment at " + amt, { align: "justify" });
     p("AND WHEREAS the vendor reserves the right to enhance the tentative price in the case of land sold by allotment by the amount of the additional price determined in accordance with the said regulation.", { align: "justify" });
-    p("AND WHEREAS THE TRANSFEREE, sold land by Allotment/Re-Allotment, has paid the tentative price and agree to pay the additional price in the manner here after appearing.", { align: "justify" });
-    p("NOW, THEREFORE, this deed witnessed that for the purpose of carrying into effect the said sale and in consideration of the covenants of the transferee hereinafter contained and the said sum of at " + amt + " paid by the transferee and the undertaking of the transferee to pay the additional price, if any, determined to be paid by the Transferee with in a period of thirty days of the date of demand made in this behalf by the Estate Officer without interest or in such number of installments with interest as may be determined by the Chief Administrator the vendor hereby grants and conveys unto the Transferee all the piece and parcel of " + d.plot + ", measuring " + d.area + " SQ. MTRS. and more particularly described in the plan officer of the Estate Officer and signed by the Estate Officer above said and dated the day of __________________________ (here in after the said land) To have to hold the same unto and to the use of the Transferee subject to the exceptions, reservations and convents hereinafter contained and each of them that is to say :-", { align: "justify" });
+    p("AND WHEREAS THE TRANSFEREE, sold land by Allotment/Re-Allotment, has paid the tentative price and agrees to pay the additional price in the manner hereinafter appearing.", { align: "justify" });
+    p("NOW, THEREFORE, this deed witnesseth that for the purpose of carrying into effect the said sale and in consideration of the covenants of the transferee hereinafter contained and the said sum of " + amt + " paid by the transferee and the undertaking of the transferee to pay the additional price, if any, determined to be paid by the Transferee within a period of thirty days of the date of demand made in this behalf by the Estate Officer without interest or in such number of installments with interest as may be determined by the Chief Administrator the vendor hereby grants and conveys unto the Transferee all the piece and parcel of " + d.plot + ", measuring " + d.area + " SQ. MTRS. and more particularly described in the plan in the office of the Estate Officer and signed by the Estate Officer above said and dated the day of __________________________ (hereinafter the said land) To have and to hold the same unto and to the use of the Transferee subject to the exceptions, reservations and covenants hereinafter contained and each of them that is to say :-", { align: "justify" });
     var C = [
-      "The Transferee shall have the right of possession and enjoyment so long as he pays the additional price, if any, determined by the vendor, with in a period fixed as aforesaid and otherwise conforms to the terms and conditions of sale.",
-      "The vendor shall have a first and paramount charge over the said site for the unpaid portion of the sale prices and the Transferee shall have no right to transfer by way of sale, gift, mortgage or otherwise the land or any right, title or interest therein(except by way of lease on a monthly basis) without the previous permission in writhing of the Estate officer while granting such permission may impose such conditions as may be decided by the Chief Administrator from time to time.",
-      "The vendor reserves to himself/herself all mines and minerals what over in or under the said site with all such rights and powers as may be necessary or expedient for the purpose of searching for, working, obtaining removing and enjoying the same at all such times and in such manner as the vendor shall think fit, with power to carry out any surface or any underground working, and to let down the surface of all or any part of the said site and to sink pits, erect buildings, construct lines and generally appropriate and use the surface of the said site for the purpose of doing all such things as may be convenient or necessary for the full enjoyment of the exceptions and reservations hereinafter contained. Provided that the transferee shall be entitled to receive from the vendor such payment for the occupation by him of the surface and for the damage done to the surface or building on the said land by such works and working or letting down as may be agreed upon between the vendor and the transferee or failing such agreement as shall be ascertained by reference to arbitration.",
+      "The Transferee shall have the right of possession and enjoyment so long as he pays the additional price, if any, determined by the vendor, within a period fixed as aforesaid and otherwise conforms to the terms and conditions of sale.",
+      "The vendor shall have a first and paramount charge over the said site for the unpaid portion of the sale prices and the Transferee shall have no right to transfer by way of sale, gift, mortgage or otherwise the land or any right, title or interest therein (except by way of lease on a monthly basis) without the previous permission in writing of the Estate Officer, and the Estate Officer, while granting such permission, may impose such conditions as may be decided by the Chief Administrator from time to time.",
+      "The vendor reserves to himself/herself all mines and minerals whatsoever in or under the said site with all such rights and powers as may be necessary or expedient for the purpose of searching for, working, obtaining, removing and enjoying the same at all such times and in such manner as the vendor shall think fit, with power to carry out any surface or any underground working, and to let down the surface of all or any part of the said site and to sink pits, erect buildings, construct lines and generally appropriate and use the surface of the said site for the purpose of doing all such things as may be convenient or necessary for the full enjoyment of the exceptions and reservations hereinafter contained. Provided that the transferee shall be entitled to receive from the vendor such payment for the occupation by him of the surface and for the damage done to the surface or building on the said land by such works and working or letting down as may be agreed upon between the vendor and the transferee or failing such agreement as shall be ascertained by reference to arbitration.",
       "The transferee shall pay all general and local taxes, rates or cesses for the time being imposed or assessed on the said land by a competent authority.",
       "The transferee shall have to complete the construction within two years from the date of offer of possession on the said land, in accordance with the relevant rules/regulations. Provided that the time limit for construction may be extended by the Estate Officer in case of the failure to complete the building by the stipulated date was due to reasons beyond the control of the transferee.",
-      "The transferee shall not erect any building or make any addition/alteration without prior permission of the Estate Officer.  No fragmentation of any land or building shall be permitted.",
-      "The vendor may by his/her officers and servants at all reasonable times and in a reasonable manner after twenty-four hours notice in writing enter in and upon any part of the said land or building erected thereon for the purpose of ascertaining that the transferee has duly performed and observed the conditions to be performed and observed by him under these resents.",
-      "The vendor shall have full right, power and authority at all times to do through officers or servants, all acts and things which may be necessary or expedient for the purpose of enforcing compliance with all or any of the terms, conditions and reservation herein contained and to recover from the transferee as first charge upon the said site, the cost of doing all on any such acts and thing and all costs incurred in connection there with or in any way relating there to.",
-      "The Transferee shall not use the said land for any purpose other than that for which it has been sold nor shall he use the building constructed except in accordance with the rules/regulations made under the Haryana Urban Development Authority Act, 1977 (here in after referred to as the Act.).",
+      "The transferee shall not erect any building or make any addition/alteration without prior permission of the Estate Officer. No fragmentation of any land or building shall be permitted.",
+      "The vendor may by his/her officers and servants at all reasonable times and in a reasonable manner after twenty-four hours notice in writing enter in and upon any part of the said land or building erected thereon for the purpose of ascertaining that the transferee has duly performed and observed the conditions to be performed and observed by him under these presents.",
+      "The vendor shall have full right, power and authority at all times to do through officers or servants, all acts and things which may be necessary or expedient for the purpose of enforcing compliance with all or any of the terms, conditions and reservation herein contained and to recover from the transferee as first charge upon the said site, the cost of doing all or any such acts and things and all costs incurred in connection therewith or in any way relating thereto.",
+      "The Transferee shall not use the said land for any purpose other than that for which it has been sold nor shall he use the building constructed except in accordance with the rules/regulations made under the Haryana Urban Development Authority Act, 1977 (hereinafter referred to as the Act).",
       "The Transferee shall accept and obey all the rules, regulations and order made or issued under the Act.",
-      "In the event of non-payment of the additional price within the fixed period by the transferee, or in the event of the breach of any other condition of sale, the Estate Officer may impose a penalty or resume the land, or both in accordance with the provision of the Act and the rules/regulation made there under.  In the event of resumption.  It shall be lawful for the Estate Officer notwithstanding the waiver of any previous cause or right for re-entry there on or any part of thereof, to posses retain and enjoy the same as to his/her former estate and the transferee shall not be entitled to a refund of the sale price or any part thereof or to any compensation whatsoever on account of such re-entry except in accordance with the provision of the said Act.",
-      "All the disputes and differences arise out or any way touching or concerning this deed whatsoever shall be referred to the sold arbitration of the Chief Administrator or any other officer appointed by him.  It will not be an objection to such appointment that the arbitrator so appointed is a Government Servant or any officer of the Authority that he had to deal with the matter to which this deed relates and that in the course of his duties as such Government servant of officer as the case may be he has expressed his views on all or any of the matters in dispute or difference.  The decision of such arbitrator shall be final and binding on the parties this deed. If and so long as the Transferee fully perform and comply with and shall so perform and comply with and shall so perform and comply with each and all the terms and conditions herein made and provided but not otherwise, the vendor will secure the Transferee full and peaceful enjoyment of the right and privileges herein and hereby convey and assured.  And it is herby agreed and declared that unless a different meaning shall appear from the contest: -"
+      "In the event of non-payment of the additional price within the fixed period by the transferee, or in the event of the breach of any other condition of sale, the Estate Officer may impose a penalty or resume the land, or both in accordance with the provision of the Act and the rules/regulations made thereunder. In the event of resumption, it shall be lawful for the Estate Officer notwithstanding the waiver of any previous cause or right for re-entry thereon or any part thereof, to possess, retain and enjoy the same as to his/her former estate and the transferee shall not be entitled to a refund of the sale price or any part thereof or to any compensation whatsoever on account of such re-entry except in accordance with the provision of the said Act.",
+      "All the disputes and differences arising out of or in any way touching or concerning this deed whatsoever shall be referred to the sole arbitration of the Chief Administrator or any other officer appointed by him.  It will not be an objection to such appointment that the arbitrator so appointed is a Government Servant or any officer of the Authority that he had to deal with the matter to which this deed relates and that in the course of his duties as such Government servant or officer, as the case may be, he has expressed his views on all or any of the matters in dispute or difference.  The decision of such arbitrator shall be final and binding on the parties to this deed. If and so long as the Transferee fully performs and complies with, and shall so perform and comply with, each and all the terms and conditions herein made and provided but not otherwise, the vendor will secure the Transferee full and peaceful enjoyment of the right and privileges herein and hereby conveyed and assured. And it is hereby agreed and declared that unless a different meaning shall appear from the context: -"
     ];
     C.forEach(function (t, i) { p(t, { num: (i + 1) + ".", align: "justify" }); });
     var D = [
-      "The expression Chief Administrator shall mean the Chief Administrator of Authority and defined in clause (e) of section 2 of the Act.",
-      "The expression Estate Officer shall mean a person appointed by the Authority under clause (I) of section 2 of the Act to perform the functions of Estate Officer under the Act.  In one of more than one urban area.",
-      "The expression vendor used in these presents shall include, in addition to the Haryana Urban Development Authority and in relation to any matter or anything contained in or arising out of these presents every person duly authorized to act or the represent the Haryana Urban Development Authorized in respect of such matter or thing.",
-      "The expression Transferee used in these presents shall include in addition to the said  " + d.tr + " his/her lawful heirs, successors, representatives, assigns lasses and any person or person in occupation of the said land of building erected thereon with the permission of the Estate Officer.  In witness thereof the parties hereunder respectively subscribed their names at the places and on the dates hereinafter, in each case specified."
+      "The expression Chief Administrator shall mean the Chief Administrator of the Authority as defined in clause (e) of section 2 of the Act.",
+      "The expression Estate Officer shall mean a person appointed by the Authority under clause (I) of section 2 of the Act to perform the functions of Estate Officer under the Act in one or more than one urban area.",
+      "The expression vendor used in these presents shall include, in addition to the Haryana Urban Development Authority and in relation to any matter or anything contained in or arising out of these presents every person duly authorized to act for or represent the Haryana Urban Development Authority in respect of such matter or thing.",
+      "The expression Transferee used in these presents shall include in addition to the said " + d.tr + " his/her lawful heirs, successors, representatives, assigns, lessees and any person or persons in occupation of the said land or building erected thereon with the permission of the Estate Officer.  In witness whereof the parties hereunder respectively subscribed their names at the places and on the dates hereinafter, in each case specified."
     ];
     D.forEach(function (t, i) { p(t, { num: "(" + "abcd"[i] + ")", align: "justify" }); });
-    p("Signed by the said " + d.tr + " on the___________ day of ____________ " + d.year + ".", { align: "justify", gap: 40 });
+    p("Signed by the said " + d.tr + " on the ___________ day of ____________ " + d.year + ".", { align: "justify", gap: 40 });
     p("SIGNATURE OF TRANSFEREE", { bold: true, align: "right", gap: 24 });
     p("IN THE PRESENCE OF WITNESSES", { bold: true, align: "center", gap: 14 });
     p(d.w1.line1, { num: "1.", bold: true });
@@ -117,13 +120,13 @@
     p(d.w2.line1, { num: "2.", bold: true });
     p(d.w2.line2, { indent: true, bold: true, gap: 30 });
     p("SIGNATURE", { indent: true, gap: 18 });
-    p("Signed for and on behalf of the Haryana Urban Development Authority and setting under his authority at " + d.city + " of the __________ day of __________ " + d.year + ".", { align: "justify", gap: 34, keep: 230 });
+    p("Signed for and on behalf of the Haryana Urban Development Authority and acting under his authority at " + d.city + " of the __________ day of __________ " + d.year + ".", { align: "justify", gap: 34, keep: 230 });
     p("(ESTATE OFFICER)", { align: "right", gap: 14 });
     p("IN THE PRESENCE OF WITNESSES", { bold: true, align: "center", gap: 10 });
-    p("1.Name______________________________", { gap: 0 });
+    p("1. Name______________________________", { gap: 0 });
     p("H.S.V.P., " + d.city, { gap: 0 });
     p("SERVICE(SIGNATURE)", { gap: 14 });
-    p("2.Name________________________________", { gap: 0 });
+    p("2. Name______________________________", { gap: 0 });
     p("H.S.V.P., " + d.city, { gap: 0 });
     p("SERVICE(SIGNATURE)");
     return B;
@@ -133,6 +136,7 @@
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function render() {
     var d = data();
+    $("jointBox").hidden = $("fGender").value !== "joint";
     $("sdRate").textContent = d.rate + "%";
     $("sdExact").textContent = d.total ? "Rs " + inr(Math.floor(d.total * d.rate / 100)) + "." + ("0" + (d.total * d.rate % 100)).slice(-2) : "–";
     $("sdValue").textContent = d.total ? "Rs " + inr(d.duty) + "/-" : "–";
@@ -155,7 +159,9 @@
 
   function valid() {
     var miss = [];
-    [["fName", "Allottee / transferee name"], ["fTotal", "Total cost"], ["fPlot", "Plot no."], ["fSector", "Sector"]].forEach(function (x) {
+    var req = [["fName", "Allottee / transferee name"], ["fTotal", "Total cost"], ["fPlot", "Plot no."], ["fSector", "Sector"]];
+    if ($("fGender").value === "joint") req.push(["f2Name", "Second transferee name"]);
+    req.forEach(function (x) {
       if (!String($(x[0]).value).trim()) miss.push(x[1]);
     });
     if (miss.length) { alertBox("Please fill: " + miss.join(", ")); return false; }
