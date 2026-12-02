@@ -247,3 +247,14 @@ table.rates mark { background: #ffe58a; padding: 0 1px; }
 .nav a { white-space: nowrap; }
 @media (min-width: 769px) and (max-width: 1240px) { .nav { gap: 18px; } .nav a { font-size: 13.5px; } }
 @media (min-width: 769px) and (max-width: 1100px) { .header .brand__text { display: none; } .nav { gap: 14px; } .nav a i { display: none; } }
+.fee-one { margin-top: 16px; }
+.fee-zones { margin-top: 16px; padding-bottom: 14px; }
+.zone-table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+.zone-table th, .zone-table td { padding: 11px 12px; border-bottom: 1px solid #eef1f5; text-align: left; vertical-align: top; line-height: 1.5; }
+.zone-table tr:last-child th, .zone-table tr:last-child td { border-bottom: 0; }
+.zone-table thead th { font-size: 12.5px; font-weight: 600; color: var(--text-light); }
+.zone-table tbody th { color: var(--dark); font-weight: 700; white-space: nowrap; }
+.zone-table th span { display: block; font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: #b07a12; }
+.zone-table .ix { width: 70px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.zone-table tr.hi, .zone-table tr.hi th, .zone-table tr.hi td { background: #fff6e0; }
+@media (max-width: 600px) { .zone-table thead { display: none; } .zone-table tr { display: block; border-bottom: 1px solid #eef1f5; padding: 8px 0; } .zone-table th, .zone-table td { display: block; border: 0; padding: 2px 12px; } .zone-table td.ix::before { content: "Index "; color: var(--text-light); } }
