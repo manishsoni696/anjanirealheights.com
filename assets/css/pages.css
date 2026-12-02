@@ -194,3 +194,56 @@ table.rates mark { background: #ffe58a; padding: 0 1px; }
 }
 @media (max-width: 380px) { .map-grid { grid-template-columns: 1fr; } }
 .sheet-tabs[hidden] { display: none; }
+
+/* ---------- HSVP transfer fees ---------- */
+.fee-hero { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; margin: 22px 0 18px; }
+.fee-zone { background: linear-gradient(135deg, #0b2a4a, #0066B3); color: #fff; border-radius: 16px; padding: 20px 22px; }
+.fee-zone small { display: block; font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
+.fee-zone strong { display: block; font-family: 'Poppins', sans-serif; font-size: 27px; margin: 2px 0 6px; }
+.fee-zone p { font-size: 14px; opacity: .9; }
+.fee-quick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.fee-quick div { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+.fee-quick b { display: block; font-size: 21px; color: var(--dark); }
+.fee-quick span { font-size: 13px; color: var(--text-light); }
+.fee-toggle { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; font-size: 14px; color: var(--text-light); }
+.fee-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+.fee-grid.is-hisar { grid-template-columns: 1fr 1fr; }
+.fee-grid.is-hisar .z0, .fee-grid.is-hisar .z1, .fee-grid.is-hisar .z3, .fee-grid.is-hisar .z4, .fee-grid.is-hisar .z5 { display: none; }
+.fee-card { background: var(--white); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px 10px; }
+.fee-card h2 { font-size: 19px; color: var(--dark); }
+.fee-card > p { font-size: 13.5px; color: var(--text-light); margin-top: 2px; }
+.fee-tw { overflow-x: auto; margin: 8px -8px 0; }
+.fee-table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+.fee-table th, .fee-table td { padding: 10px 12px; border-bottom: 1px solid #eef1f5; text-align: right; white-space: nowrap; }
+.fee-table tr:last-child th, .fee-table tr:last-child td { border-bottom: 0; }
+.fee-table thead th { font-size: 12.5px; font-weight: 600; color: var(--text-light); }
+.fee-table th[scope=row], .fee-table thead th:first-child { text-align: left; color: var(--dark); font-weight: 600; }
+.fee-table .hi { background: #fff6e0; color: var(--dark); font-weight: 700; }
+.fee-table thead .hi { color: #8a5a00; }
+.fee-table thead .hi span { display: block; font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: #b07a12; }
+.fee-two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+.fee-list { margin: 6px 0 0; padding-left: 18px; font-size: 14.5px; color: var(--text); }
+.fee-list li { margin: 4px 0; }
+.fee-ref { margin-top: 16px; }
+.fee-ref dl { display: grid; grid-template-columns: 220px 1fr; gap: 6px 16px; margin: 10px 0 14px; font-size: 14px; }
+.fee-ref dt { color: var(--text-light); }
+.fee-ref dd { margin: 0; font-weight: 600; color: var(--dark); }
+.cr-link { display: flex; align-items: center; gap: 12px; background: var(--white); border: 1px solid var(--border); border-left: 5px solid var(--primary); border-radius: 12px; padding: 14px 16px; margin-top: 18px; color: var(--dark); font-weight: 600; }
+.cr-link:hover { border-color: var(--primary); }
+.cr-link small { display: block; font-weight: 500; color: var(--text-light); font-size: 13px; }
+.res-grid--3 { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 1100px) { .res-grid--3 { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 900px) {
+  .fee-hero, .fee-two, .fee-grid.is-hisar { grid-template-columns: 1fr; }
+  .res-grid--3 { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+  .fee-ref dl { grid-template-columns: 1fr; gap: 0; }
+  .fee-ref dd { margin-bottom: 8px; }
+  .fee-table th, .fee-table td { padding: 9px 10px; font-size: 14px; }
+  .fee-zone strong { font-size: 23px; }
+}
+/* header nav: keep labels on one line */
+.nav a { white-space: nowrap; }
+@media (min-width: 769px) and (max-width: 1240px) { .nav { gap: 18px; } .nav a { font-size: 13.5px; } }
+@media (min-width: 769px) and (max-width: 1100px) { .header .brand__text { display: none; } .nav { gap: 14px; } .nav a i { display: none; } }
