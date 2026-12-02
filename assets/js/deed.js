@@ -39,7 +39,14 @@
     var v = String($("fTotal").value || "").replace(/[^\d]/g, "");
     return v ? parseInt(v, 10) : 0;
   }
-  function rate() { var g = $("fGender").value; return g === "female" ? 5 : g === "joint" ? 6 : 7; }
+  function owners() { var r = form.querySelector('input[name="owners"]:checked'); return r && r.value === "2" ? 2 : 1; }
+  function rate() {
+    var g1 = $("fGender").value;
+    if (owners() === 1) return g1 === "female" ? 5 : 7;
+    var g2 = $("f2Gender").value;
+    if (g1 !== g2) return 6;             /* joint: male + female */
+    return g1 === "female" ? 5 : 7;      /* both female 5%, both male 7% */
+  }
   function stampDuty(total, r) { return Math.ceil((total * r) / 10000) * 100; } /* rounded UP to the next Rs 100 */
   function blank(v, n) { v = up(v); return v || new Array(n || 12).join("_"); }
 
@@ -47,7 +54,7 @@
   function data() {
     var total = amount(), r = rate();
     var p1 = blank($("fName").value, 20) + " " + $("fRel").value + " " + blank($("fRelName").value, 16);
-    var joint = $("fGender").value === "joint";
+    var joint = owners() === 2;
     var tr = joint
       ? p1 + " AND " + blank($("f2Name").value, 20) + " " + $("f2Rel").value + " " + blank($("f2RelName").value, 16) + " BOTH R/O " + blank($("fAddr").value, 30) + ", HARYANA"
       : p1 + " R/O " + blank($("fAddr").value, 30) + ", HARYANA";
@@ -136,7 +143,7 @@
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function render() {
     var d = data();
-    $("jointBox").hidden = $("fGender").value !== "joint";
+    $("owner2").hidden = owners() !== 2;
     $("sdRate").textContent = d.rate + "%";
     $("sdExact").textContent = d.total ? "Rs " + inr(Math.floor(d.total * d.rate / 100)) + "." + ("0" + (d.total * d.rate % 100)).slice(-2) : "–";
     $("sdValue").textContent = d.total ? "Rs " + inr(d.duty) + "/-" : "–";
@@ -159,8 +166,8 @@
 
   function valid() {
     var miss = [];
-    var req = [["fName", "Allottee / transferee name"], ["fTotal", "Total cost"], ["fPlot", "Plot no."], ["fSector", "Sector"]];
-    if ($("fGender").value === "joint") req.push(["f2Name", "Second transferee name"]);
+    var req = [["fName", "Owner 1 name"], ["fTotal", "Total cost"], ["fPlot", "Plot no."], ["fSector", "Sector"]];
+    if (owners() === 2) req.push(["f2Name", "Owner 2 name"]);
     req.forEach(function (x) {
       if (!String($(x[0]).value).trim()) miss.push(x[1]);
     });
