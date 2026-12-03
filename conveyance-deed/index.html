@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HSVP Conveyance Deed Generator – Form D with Stamp Duty | Anjani Real Heights</title>
-<meta name="description" content="Fill the HSVP conveyance deed (Form D, Regulation 20) online, calculate e-stamp duty (7% male, 5% female, 6% joint, rounded to Rs 100) and download it as PDF or Word. Free, runs in your browser.">
+<meta name="description" content="Fill the HSVP conveyance deed (Form D, Regulation 20) online, calculate e-stamp duty (7% male, 5% female, 6% joint, rounded to Rs 100) and prepare the forwarding letter to the Estate Officer. Download both as PDF or Word. Free, runs in your browser.">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://anjanirealheights.com/conveyance-deed/">
 <meta property="og:type" content="website">
@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css?v=11">
-<link rel="stylesheet" href="/assets/css/pages.css?v=5">
+<link rel="stylesheet" href="/assets/css/pages.css?v=6">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "HSVP Conveyance Deed Generator", "url": "https://anjanirealheights.com/conveyance-deed/", "publisher": {"@type": "RealEstateAgent", "name": "Anjani Real Heights", "url": "https://anjanirealheights.com"}}</script>
 </head>
 <body class="inner" id="top">
@@ -53,13 +53,13 @@
   <div class="container">
     <div class="crumbs"><a href="/">Home</a> › <a href="/hsvp-transfer-fees/">HSVP</a> › Conveyance Deed</div>
     <h1>HSVP Conveyance Deed Generator</h1>
-    <p>Fill in the allottee, plot and witness details to prepare the HSVP conveyance deed (Form ‘D’, Regulation 20). The e-stamp duty is calculated automatically, and the deed can be downloaded as PDF or Word.</p>
+    <p>Fill in the allottee, plot and witness details to prepare both documents needed to apply for an HSVP conveyance deed: the forwarding letter to the Estate Officer and the conveyance deed (Form ‘D’, Regulation 20). The e-stamp duty is calculated automatically, and both can be downloaded as PDF or Word.</p>
   </div>
 </section>
 
 <main class="inner-section" id="deed">
   <div class="container">
-    <div class="disclaimer" role="note"><i class="ico" aria-hidden="true"><svg><use href="/assets/icons.svg#i-info"/></svg></i><div><strong>Disclaimer:</strong> This deed is prepared from a sample HSVP conveyance deed format for reference and convenience only. Anjani Real Heights Pvt. Ltd. and its owners accept <strong>no responsibility or liability</strong> for the content of the generated document, the stamp duty shown, or any decision or transaction based on it. <strong>The user is solely responsible for checking the generated deed</strong>: that all names, relations, addresses, plot details, amounts and witness details are correct and appear in the right places, and that the format is acceptable. Please also check the deed and the current stamp duty rate with the HSVP Estate Office, the Sub-Registrar’s Office or a qualified professional before purchasing the e-stamp or executing the deed.</div></div>
+    <div class="disclaimer" role="note"><i class="ico" aria-hidden="true"><svg><use href="/assets/icons.svg#i-info"/></svg></i><div><strong>Disclaimer:</strong> These documents are prepared from sample HSVP formats for reference and convenience only. Anjani Real Heights Pvt. Ltd. and its owners accept <strong>no responsibility or liability</strong> for the content of the generated documents, the stamp duty shown, or any decision or transaction based on it. <strong>The user is solely responsible for checking the generated documents</strong>: that all names, relations, addresses, plot details, amounts and witness details are correct and appear in the right places, and that the format is acceptable. Please also check the documents and the current stamp duty rate with the HSVP Estate Office, the Sub-Registrar’s Office or a qualified professional before purchasing the e-stamp or executing the deed.</div></div>
 
     <p class="deed-privacy"><i class="ico" aria-hidden="true"><svg><use href="/assets/icons.svg#i-info"/></svg></i> Your details stay in your browser. Nothing you type is sent to or stored on our server.</p>
 
@@ -82,7 +82,7 @@
           <div class="df"><label for="f2RelName">Father’s / husband’s name</label><input id="f2RelName" type="text" placeholder="e.g. Ramesh Chander Jain" autocomplete="off"></div>
           <div class="df"><label for="f2Gender">Gender (for stamp duty)</label><select id="f2Gender"><option value="male">Male</option><option value="female">Female</option></select></div>
         </div></div>
-        <div class="dgrid"><div class="df df-full"><label for="fAddr">Address (R/O)</label><input id="fAddr" type="text" placeholder="e.g. House 123, Sector 14, Hisar" autocomplete="off"></div></div>
+        <div class="dgrid"><div class="df df-full"><label for="fAddr">Address (R/O)</label><input id="fAddr" type="text" placeholder="e.g. House 123, Sector 14, Hisar" autocomplete="off"></div><div class="df"><label for="fPhone">Mobile no. (for forwarding letter)</label><input id="fPhone" type="tel" inputmode="tel" placeholder="e.g. +91-93067-66244" autocomplete="off"></div></div>
         <p class="duty-note">Stamp duty: male 7%, female 5%, joint (male + female) 6%.</p>
       </fieldset>
 
@@ -91,7 +91,8 @@
           <p class="df-full tot-words" id="totWords"></p>
           <div class="df"><label for="fPlot">Plot no. <b>*</b></label><input id="fPlot" type="text" placeholder="e.g. 1845-P" autocomplete="off" ></div>
           <div class="df"><label for="fSector">Sector <b>*</b></label><input id="fSector" type="text" placeholder="e.g. 16 &amp; 17" autocomplete="off" ></div>
-          <div class="df"><label for="fCity">City</label><input id="fCity" type="text" placeholder="" autocomplete="off" value="Hisar"></div>
+          <div class="df"><label for="fOffice">HSVP Estate Office</label><input id="fOffice" type="text" placeholder="" autocomplete="off" value="Hisar"></div>
+          <div class="df"><label for="fCity">City of plot</label><input id="fCity" type="text" placeholder="" autocomplete="off" value="Hisar"></div>
           <div class="df"><label for="fArea">Area (sq. metres)</label><input id="fArea" type="text" placeholder="e.g. 324.00" autocomplete="off" inputmode="decimal"></div>
           <div class="df"><label for="fAppDate">Application date (optional)</label><input id="fAppDate" type="text" placeholder="e.g. 12.03.2024" autocomplete="off" ></div>
           <div class="df"><label for="fYear">Year of deed</label><input id="fYear" type="text" placeholder="" autocomplete="off" inputmode="numeric" maxlength="4"></div>
@@ -111,17 +112,20 @@
           <dl><dt>Rate</dt><dd id="sdRate">7%</dd><dt>Exact amount</dt><dd id="sdExact">–</dd><dt>Rounded</dt><dd>Up to the next Rs 100</dd></dl>
         </div>
         <div class="deed-actions">
-          <button type="button" class="btn-sm btn-blue" id="btnPdf"><i class="ico" aria-hidden="true"><svg><use href="/assets/icons.svg#i-file-pdf"/></svg></i> Download PDF</button>
-          <button type="button" class="btn-sm btn-ghost" id="btnDocx"><i class="ico" aria-hidden="true"><svg><use href="/assets/icons.svg#i-download"/></svg></i> Download Word</button>
+          <p class="act-h"><span>1</span> Forwarding letter <small>submit first</small></p>
+          <div class="act-row"><button type="button" class="btn-sm btn-blue" id="btnLPdf"><i class="ico" aria-hidden="true"><svg><use href="/assets/icons.svg#i-file-pdf"/></svg></i> PDF</button><button type="button" class="btn-sm btn-ghost" id="btnLDocx"><i class="ico" aria-hidden="true"><svg><use href="/assets/icons.svg#i-download"/></svg></i> Word</button></div>
+          <p class="act-h"><span>2</span> Conveyance deed</p>
+          <div class="act-row"><button type="button" class="btn-sm btn-blue" id="btnPdf"><i class="ico" aria-hidden="true"><svg><use href="/assets/icons.svg#i-file-pdf"/></svg></i> PDF</button><button type="button" class="btn-sm btn-ghost" id="btnDocx"><i class="ico" aria-hidden="true"><svg><use href="/assets/icons.svg#i-download"/></svg></i> Word</button></div>
           <button type="reset" form="deedForm" class="btn-sm btn-ghost" id="btnReset">Clear form</button>
         </div>
         <p class="deed-msg" id="deedMsg" role="alert" hidden></p>
-        <p class="deed-check">Before using the deed, check every name, relation, address, amount and witness detail in the preview below.</p>
+        <p class="deed-check">Before using the documents, check every name, relation, address, amount and witness detail in the preview below.</p>
       </aside>
     </div>
 
     <h2 class="section-title">Preview</h2>
-    <p class="rate-meta">Updates as you type. The downloaded file uses A4 size with page numbers.</p>
+    <div class="pv-tabs" role="tablist" aria-label="Choose document"><button type="button" role="tab" class="pv-tab is-active" aria-selected="true" data-v="letter">1. Forwarding letter</button><button type="button" role="tab" class="pv-tab" aria-selected="false" data-v="deed">2. Conveyance deed</button></div>
+    <p class="rate-meta">Updates as you type. Downloads are A4 size.</p>
     <div class="deed-paper"><div id="deedPreview"></div></div>
 
     <h2 class="section-title">Need help with the conveyance deed?</h2>
@@ -173,6 +177,6 @@
 <a class="waFloat" href="https://wa.me/919306766244" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">💬</a>
 <script src="/assets/js/common.js?v=1" defer></script>
 
-<script src="/assets/js/deed.js?v=3" defer></script>
+<script src="/assets/js/deed.js?v=4" defer></script>
 </body>
 </html>

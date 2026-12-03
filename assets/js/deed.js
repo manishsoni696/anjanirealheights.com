@@ -72,7 +72,11 @@
       area: up($("fArea").value) || "______",
       appDate: up($("fAppDate").value) || "_________",
       year: up($("fYear").value) || "20__",
-      city: city, w1: w(1), w2: w(2),
+      city: city, w1: w(1), w2: w(2), joint: joint,
+      p1: p1, p2: joint ? blank($("f2Name").value, 20) + " " + $("f2Rel").value + " " + blank($("f2RelName").value, 16) : "",
+      addr: blank($("fAddr").value, 30), phone: String($("fPhone").value || "").trim(),
+      office: up($("fOffice").value) || "HISAR",
+      plotNo: blank($("fPlot").value, 8), sector: blank($("fSector").value, 6),
       space: $("fSpace").checked
     };
   }
@@ -139,6 +143,39 @@
     return B;
   }
 
+  /* ---------- forwarding letter (submitted with the deed) ---------- */
+  function letterBlocks(d) {
+    var B = [], p = function (text, o) { o = o || {}; o.text = text; B.push(o); };
+    var plot = "Plot No. – " + d.plotNo + ", Sector – " + d.sector + ", " + d.city;
+    var addr = "R/O " + d.addr + (/HARYANA$/.test(d.addr) ? "" : ", HARYANA");
+    p("From:-", { gap: 10 });
+    p(d.p1, { bold: true, gap: 2 });
+    if (d.joint) { p("AND", { gap: 2 }); p(d.p2, { bold: true, gap: 2 }); }
+    p(addr, { gap: 22 });
+    p("To", { gap: 2 });
+    p("The Estate Officer,", { gap: 2 });
+    p("Haryana Shehri Vikas Pradhikaran,", { gap: 2 });
+    p(d.office + ".", { gap: 22 });
+    p("Subject: - Execution of Deed of Conveyance of " + plot + ".", { align: "justify", bold: true, gap: 18 });
+    p("Sir,", { bold: true, gap: 10 });
+    p((d.joint ? "We are the owners of " : "I am the owner of ") + plot + ". " + (d.joint ? "We want" : "I want") +
+      " to make deed of conveyance of above said plot. So, " + (d.joint ? "we" : "I") + " may be issued the Deed of Conveyance of the same plot.", { align: "justify", gap: 18 });
+    p("Cost of Plot – Rs. " + (d.total ? inr(d.total) : "________") + "/-", { gap: 4 });
+    p("Stamp Duty – Rs. " + (d.duty ? inr(d.duty) : "________") + "/-", { gap: 22 });
+    p("Thanking You.", { align: "center", gap: 10 });
+    p("REGARDS", { align: "right", gap: 60 });
+    p(d.p1, { sig: true, bold: true, gap: 2 });
+    if (d.joint) p(d.p2, { sig: true, bold: true, gap: 2 });
+    p(addr, { sig: true, gap: 2 });
+    if (d.phone) p("Mobile: " + d.phone, { sig: true });
+    return B;
+  }
+  var KIND = {
+    deed: { blocks: function (d) { return blocks(d); }, base: "Conveyance-Deed", pdfFont: "helvetica", fs: 10.5, lh: 1.45, mx: 72, pageNo: true, wFont: "Verdana", wSz: 20, wMx: 1440, wLine: 300 },
+    letter: { blocks: function (d) { return letterBlocks(d); }, base: "Forwarding-Letter", pdfFont: "times", fs: 13, lh: 1.35, mx: 90, pageNo: false, wFont: "Times New Roman", wSz: 26, wMx: 1800, wLine: 276 }
+  };
+  var view = "letter";
+
   /* ---------- live preview + stamp box ---------- */
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function render() {
@@ -150,9 +187,10 @@
     $("sdWords").textContent = d.total ? words(d.duty) + " ONLY" : "Enter the total cost to calculate";
     $("totWords").textContent = d.total ? "Rs. " + words(d.total) + " ONLY" : "";
     var h = "";
-    blocks(d).forEach(function (b) {
+    preview.className = view === "letter" ? "is-letter" : "";
+    KIND[view].blocks(d).forEach(function (b) {
       if (b.space) { h += '<div class="dp-space">Space left for e-stamp paper details</div>'; return; }
-      var cls = "dp-p" + (b.bold ? " b" : "") + (b.u ? " u" : "") + (b.align ? " a-" + b.align : "") + (b.num ? " has-num" : "") + (b.indent ? " ind" : "");
+      var cls = "dp-p" + (b.bold ? " b" : "") + (b.u ? " u" : "") + (b.align ? " a-" + b.align : "") + (b.num ? " has-num" : "") + (b.indent ? " ind" : "") + (b.sig ? " sig" : "");
       h += '<p class="' + cls + '"' + (b.gap != null ? ' style="margin-bottom:' + (b.gap * 0.9) + 'px"' : "") + ">" +
         (b.num ? '<span class="n">' + esc(b.num) + "</span>" : "") + esc(b.text) + "</p>";
     });
@@ -175,10 +213,10 @@
     alertBox(""); return true;
   }
   function alertBox(t) { var a = $("deedMsg"); a.textContent = t; a.hidden = !t; }
-  function fileBase() {
+  function fileBase(kind) {
     var n = up($("fName").value).replace(/[^A-Z0-9]+/g, "-").replace(/^-|-$/g, "");
     var pl = up($("fPlot").value).replace(/[^A-Z0-9]+/g, "-");
-    return "Conveyance-Deed" + (pl ? "-Plot-" + pl : "") + (n ? "-" + n : "");
+    return KIND[kind].base + (pl ? "-Plot-" + pl : "") + (n ? "-" + n : "");
   }
   function load(src) {
     return new Promise(function (res, rej) {
@@ -193,35 +231,36 @@
   function busy(btn, on) { btn.disabled = on; btn.classList.toggle("is-busy", on); }
 
   /* ---------- PDF (A4, 1 inch margins) ---------- */
-  $("btnPdf").addEventListener("click", function () {
+  function makePdf(kind, btn) {
     if (!valid()) return;
-    var btn = this; busy(btn, true);
+    var K = KIND[kind]; busy(btn, true);
     load("/assets/js/vendor/jspdf.umd.min.js").then(function () {
       var doc = new window.jspdf.jsPDF({ unit: "pt", format: "a4" });
-      var W = 595.28, H = 841.89, M = 72, CW = W - 2 * M, FS = 10.5, LH = FS * 1.45, NUMW = 30;
+      var W = 595.28, H = 841.89, M = 72, MX = K.mx, CW = W - 2 * MX, FS = K.fs, LH = FS * K.lh, NUMW = 30, F = K.pdfFont;
       var y = M, page = 1;
       function newPage() { doc.addPage(); page++; y = M; }
       function line(words, x, width, justify, bold) {
-        doc.setFont("helvetica", bold ? "bold" : "normal");
+        doc.setFont(F, bold ? "bold" : "normal");
         if (!justify || words.length < 2) { doc.text(words.join(" "), x, y); return; }
         var wsum = 0; words.forEach(function (w) { wsum += doc.getTextWidth(w); });
         var gap = (width - wsum) / (words.length - 1), cx = x;
         words.forEach(function (w) { doc.text(w, cx, y); cx += doc.getTextWidth(w) + gap; });
       }
       doc.setFontSize(FS);
-      blocks(data()).forEach(function (b) {
+      K.blocks(data()).forEach(function (b) {
         if (b.space) { y += 260; return; }
-        doc.setFont("helvetica", b.bold ? "bold" : "normal");
-        var x = M, width = CW;
-        if (b.num || b.indent) { x = M + NUMW; width = CW - NUMW; }
+        doc.setFont(F, b.bold ? "bold" : "normal");
+        var x = MX, width = CW;
+        if (b.num || b.indent) { x = MX + NUMW; width = CW - NUMW; }
+        if (b.sig) { x = MX + CW * 0.42; width = CW * 0.58; }
         if (b.keep && y + b.keep > H - M) newPage();
         var lines = doc.splitTextToSize(b.text.replace(/\s+/g, " "), width);
         lines.forEach(function (ln, i) {
           if (y + LH > H - M) newPage();
-          if (i === 0 && b.num) { doc.setFont("helvetica", b.bold ? "bold" : "normal"); doc.text(b.num, M, y + FS); }
+          if (i === 0 && b.num) { doc.setFont(F, b.bold ? "bold" : "normal"); doc.text(b.num, MX, y + FS); }
           var yy = y; y += FS;
-          if (b.align === "center") { doc.setFont("helvetica", b.bold ? "bold" : "normal"); doc.text(ln, W / 2, y, { align: "center" }); }
-          else if (b.align === "right") { doc.setFont("helvetica", b.bold ? "bold" : "normal"); doc.text(ln, M + CW, y, { align: "right" }); }
+          if (b.align === "center") { doc.setFont(F, b.bold ? "bold" : "normal"); doc.text(ln, W / 2, y, { align: "center" }); }
+          else if (b.align === "right") { doc.setFont(F, b.bold ? "bold" : "normal"); doc.text(ln, MX + CW, y, { align: "right" }); }
           else line(ln.split(" "), x, width, b.align === "justify" && i < lines.length - 1, b.bold);
           if (b.u) {
             var tw = doc.getTextWidth(ln), sx = b.align === "center" ? W / 2 - tw / 2 : x;
@@ -231,34 +270,34 @@
         });
         y += (b.gap != null ? b.gap : 8);
       });
-      var n = doc.getNumberOfPages();
-      for (var i = 1; i <= n; i++) { doc.setPage(i); doc.setFont("helvetica", "normal"); doc.setFontSize(9.5); doc.text("~ " + i + " ~", W / 2, H - 40, { align: "center" }); }
-      save(doc.output("blob"), fileBase() + ".pdf");
+      var n = K.pageNo ? doc.getNumberOfPages() : 0;
+      for (var i = 1; i <= n; i++) { doc.setPage(i); doc.setFont(F, "normal"); doc.setFontSize(9.5); doc.text("~ " + i + " ~", W / 2, H - 40, { align: "center" }); }
+      save(doc.output("blob"), fileBase(kind) + ".pdf");
     }).catch(function () { alertBox("Could not create the PDF. Please check your internet connection and try again."); })
       .then(function () { busy(btn, false); });
-  });
+  }
 
   /* ---------- Word (.docx) ---------- */
   function x(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
-  $("btnDocx").addEventListener("click", function () {
+  function makeDocx(kind, btn) {
     if (!valid()) return;
-    var btn = this; busy(btn, true);
+    var K = KIND[kind]; busy(btn, true);
     load("/assets/js/vendor/jszip.min.js").then(function () {
       var body = "";
       var run = function (t, b, u) { return '<w:r><w:rPr>' + (b ? "<w:b/>" : "") + (u ? '<w:u w:val="single"/>' : "") + '</w:rPr><w:t xml:space="preserve">' + x(t) + "</w:t></w:r>"; };
-      blocks(data()).forEach(function (b) {
+      K.blocks(data()).forEach(function (b) {
         if (b.space) { body += '<w:p><w:pPr><w:spacing w:before="0" w:after="5200"/></w:pPr></w:p>'; return; }
         var jc = b.align === "center" ? "center" : b.align === "right" ? "right" : b.align === "justify" ? "both" : "left";
         var after = Math.round((b.gap != null ? b.gap : 8) * 20);
-        var ind = b.num ? '<w:ind w:left="567" w:hanging="567"/>' : b.indent ? '<w:ind w:left="567"/>' : "";
-        body += '<w:p><w:pPr><w:jc w:val="' + jc + '"/><w:spacing w:after="' + after + '" w:line="300" w:lineRule="auto"/>' + ind + "</w:pPr>" +
+        var ind = b.num ? '<w:ind w:left="567" w:hanging="567"/>' : b.indent ? '<w:ind w:left="567"/>' : b.sig ? '<w:ind w:left="' + Math.round((11906 - 2 * K.wMx) * 0.42) + '"/>' : "";
+        body += '<w:p><w:pPr><w:jc w:val="' + jc + '"/><w:spacing w:after="' + after + '" w:line="' + K.wLine + '" w:lineRule="auto"/>' + ind + "</w:pPr>" +
           (b.num ? run(b.num, b.bold) + "<w:r><w:tab/></w:r>" : "") + run(b.text, b.bold, b.u) + "</w:p>";
       });
       var NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
       var docXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ' + NS + "><w:body>" + body +
-        '<w:sectPr><w:footerReference w:type="default" r:id="rIdF"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr></w:body></w:document>';
+        '<w:sectPr>' + (K.pageNo ? '<w:footerReference w:type="default" r:id="rIdF"/>' : '') + '<w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="' + K.wMx + '" w:bottom="1440" w:left="' + K.wMx + '" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr></w:body></w:document>';
       var footer = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr ' + NS + '><w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:t xml:space="preserve">~ </w:t></w:r><w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>1</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r><w:r><w:t xml:space="preserve"> ~</w:t></w:r></w:p></w:ftr>';
-      var styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles ' + NS + '><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Verdana" w:hAnsi="Verdana" w:cs="Verdana"/><w:sz w:val="20"/><w:szCs w:val="20"/><w:lang w:val="en-IN"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="160"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style></w:styles>';
+      var styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles ' + NS + '><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="' + K.wFont + '" w:hAnsi="' + K.wFont + '" w:cs="' + K.wFont + '"/><w:sz w:val="' + K.wSz + '"/><w:szCs w:val="' + K.wSz + '"/><w:lang w:val="en-IN"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="160"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style></w:styles>';
       var z = new window.JSZip();
       z.file("[Content_Types].xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/></Types>');
       z.file("_rels/.rels", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
@@ -267,12 +306,22 @@
       z.file("word/styles.xml", styles);
       z.file("word/footer1.xml", footer);
       return z.generateAsync({ type: "blob", mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
-    }).then(function (blob) { save(blob, fileBase() + ".docx"); })
+    }).then(function (blob) { save(blob, fileBase(kind) + ".docx"); })
       .catch(function () { alertBox("Could not create the Word file. Please check your internet connection and try again."); })
       .then(function () { busy(btn, false); });
+  }
+  [["btnPdf", makePdf, "deed"], ["btnDocx", makeDocx, "deed"], ["btnLPdf", makePdf, "letter"], ["btnLDocx", makeDocx, "letter"]].forEach(function (b) {
+    $(b[0]).addEventListener("click", function () { b[1](b[2], this); });
+  });
+  document.querySelectorAll(".pv-tab").forEach(function (t) {
+    t.addEventListener("click", function () {
+      view = t.getAttribute("data-v");
+      document.querySelectorAll(".pv-tab").forEach(function (u) { var on = u === t; u.classList.toggle("is-active", on); u.setAttribute("aria-selected", on); });
+      render();
+    });
   });
 
   $("btnReset").addEventListener("click", function () {
-    setTimeout(function () { $("fYear").value = String(new Date().getFullYear()); $("fCity").value = "Hisar"; render(); alertBox(""); }, 0);
+    setTimeout(function () { $("fYear").value = String(new Date().getFullYear()); $("fCity").value = "Hisar"; $("fOffice").value = "Hisar"; render(); alertBox(""); }, 0);
   });
 })();
