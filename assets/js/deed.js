@@ -64,7 +64,7 @@
         line2: blank($("w" + i + "Addr").value, 30)
       };
     };
-    var city = up($("fCity").value) || "HISAR";
+    var city = up($("fOffice").value) || "HISAR";
     return {
       total: total, rate: r, duty: total ? stampDuty(total, r) : 0,
       tr: tr.replace(/, HARYANA, HARYANA$/, ", HARYANA"),
@@ -352,6 +352,6 @@
   });
 
   $("btnReset").addEventListener("click", function () {
-    setTimeout(function () { $("fYear").value = String(new Date().getFullYear()); $("fCity").value = "Hisar"; $("fOffice").value = "Hisar"; render(); alertBox(""); }, 0);
+    setTimeout(function () { $("fYear").value = String(new Date().getFullYear()); $("fOffice").value = "Hisar"; render(); alertBox(""); }, 0);
   });
 })();
