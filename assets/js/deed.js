@@ -39,6 +39,7 @@
     var v = String($("fTotal").value || "").replace(/[^\d]/g, "");
     return v ? parseInt(v, 10) : 0;
   }
+  function saleType() { var r = form.querySelector('input[name="saleType"]:checked'); return r ? r.value : "allot"; }
   function owners() { var r = form.querySelector('input[name="owners"]:checked'); return r && r.value === "2" ? 2 : 1; }
   function rate() {
     var g1 = $("fGender").value;
@@ -79,7 +80,9 @@
       addr: blank($("fAddr").value, 30), phone: String($("fPhone").value || "").trim(),
       office: up($("fOffice").value) || "HISAR",
       plotNo: blank($("fPlot").value, 8), sector: blank($("fSector").value, 6),
-      space: $("fSpace").checked
+      space: $("fSpace").checked,
+      auction: saleType() === "auction",
+      memoNo: up($("fMemoNo").value), memoDate: up($("fMemoDate").value)
     };
   }
 
@@ -94,10 +97,10 @@
     p("DEED OF CONVEYANCE OF BUILDING/SITE SOLD BY ALLOTMENT", { align: "center", bold: true, u: true, gap: 10 });
     p("Total cost Rs. " + (d.total ? inr(d.total) : "________") + "/-", { bold: true });
     p("Stamp Duty Paid: Rs " + (d.duty ? inr(d.duty) : "________") + "/-", { bold: true, gap: 10 });
-    p("DEED OF CONVEYANCE OF BUILDING/SITE SOLD BY ALLOTMENT | AUCTION.", { bold: true, align: "justify" });
+    p("DEED OF CONVEYANCE OF BUILDING/SITE SOLD BY ALLOTMENT.", { bold: true, align: "justify" });
     p("This deed of conveyance made the ____ day of _________, " + d.year + " between the Haryana Shehri Vikas Pradhikaran acting through the Estate Officer (hereinafter called the vendor) of the one part and " + d.tr + " (hereinafter called the Transferee) of the other part.", { bold: true, align: "justify" });
     p("Whereas the land hereinafter described and intended to be hereby conveyed was owned by the vendor in full proprietary right.", { align: "justify" });
-    p("AND WHEREAS the vendor in pursuance of his/her application dated " + d.appDate + " made under sub-regulation (1) of regulation 5 of the Haryana Urban Development (Disposal of Land and Buildings) Regulations, 1978 (hereinafter referred to as the said Regulations) to be used as a site for Commercial/Industrial/Residential purpose in the urban area of " + d.plot + ".", { align: "justify" });
+    p("AND WHEREAS the vendor in pursuance of his/her application dated " + d.appDate + " made under sub-regulation (1) of regulation 5 of the Haryana Shehri Vikas Pradhikaran (Disposal of Land and Buildings) Regulations, 1978 (hereinafter referred to as the said Regulations) to be used as a site for Commercial/Industrial/Residential purpose in the urban area of " + d.plot + ".", { align: "justify" });
     p("AND WHEREAS the vendor has fixed the tentative price of the said land sold by allotment at " + amt, { align: "justify" });
     p("AND WHEREAS the vendor reserves the right to enhance the tentative price in the case of land sold by allotment by the amount of the additional price determined in accordance with the said regulation.", { align: "justify" });
     p("AND WHEREAS THE TRANSFEREE, sold land by Allotment/Re-Allotment, has paid the tentative price and agrees to pay the additional price in the manner hereinafter appearing.", { align: "justify" });
@@ -111,7 +114,7 @@
       "The transferee shall not erect any building or make any addition/alteration without prior permission of the Estate Officer. No fragmentation of any land or building shall be permitted.",
       "The vendor may by his/her officers and servants at all reasonable times and in a reasonable manner after twenty-four hours notice in writing enter in and upon any part of the said land or building erected thereon for the purpose of ascertaining that the transferee has duly performed and observed the conditions to be performed and observed by him under these presents.",
       "The vendor shall have full right, power and authority at all times to do through officers or servants, all acts and things which may be necessary or expedient for the purpose of enforcing compliance with all or any of the terms, conditions and reservation herein contained and to recover from the transferee as first charge upon the said site, the cost of doing all or any such acts and things and all costs incurred in connection therewith or in any way relating thereto.",
-      "The Transferee shall not use the said land for any purpose other than that for which it has been sold nor shall he use the building constructed except in accordance with the rules/regulations made under the Haryana Urban Development Authority Act, 1977 (hereinafter referred to as the Act).",
+      "The Transferee shall not use the said land for any purpose other than that for which it has been sold nor shall he use the building constructed except in accordance with the rules/regulations made under the Haryana Shehri Vikas Pradhikaran Act, 1977 (hereinafter referred to as the Act).",
       "The Transferee shall accept and obey all the rules, regulations and order made or issued under the Act.",
       "In the event of non-payment of the additional price within the fixed period by the transferee, or in the event of the breach of any other condition of sale, the Estate Officer may impose a penalty or resume the land, or both in accordance with the provision of the Act and the rules/regulations made thereunder. In the event of resumption, it shall be lawful for the Estate Officer notwithstanding the waiver of any previous cause or right for re-entry thereon or any part thereof, to possess, retain and enjoy the same as to his/her former estate and the transferee shall not be entitled to a refund of the sale price or any part thereof or to any compensation whatsoever on account of such re-entry except in accordance with the provision of the said Act.",
       "All the disputes and differences arising out of or in any way touching or concerning this deed whatsoever shall be referred to the sole arbitration of the Chief Administrator or any other officer appointed by him.  It will not be an objection to such appointment that the arbitrator so appointed is a Government Servant or any officer of the Authority that he had to deal with the matter to which this deed relates and that in the course of his duties as such Government servant or officer, as the case may be, he has expressed his views on all or any of the matters in dispute or difference.  The decision of such arbitrator shall be final and binding on the parties to this deed. If and so long as the Transferee fully performs and complies with, and shall so perform and comply with, each and all the terms and conditions herein made and provided but not otherwise, the vendor will secure the Transferee full and peaceful enjoyment of the right and privileges herein and hereby conveyed and assured. And it is hereby agreed and declared that unless a different meaning shall appear from the context: -"
@@ -120,11 +123,17 @@
     var D = [
       "The expression Chief Administrator shall mean the Chief Administrator of the Authority as defined in clause (e) of section 2 of the Act.",
       "The expression Estate Officer shall mean a person appointed by the Authority under clause (I) of section 2 of the Act to perform the functions of Estate Officer under the Act in one or more than one urban area.",
-      "The expression vendor used in these presents shall include, in addition to the Haryana Urban Development Authority and in relation to any matter or anything contained in or arising out of these presents every person duly authorized to act for or represent the Haryana Urban Development Authority in respect of such matter or thing.",
+      "The expression vendor used in these presents shall include, in addition to the Haryana Shehri Vikas Pradhikaran and in relation to any matter or anything contained in or arising out of these presents every person duly authorized to act for or represent the Haryana Shehri Vikas Pradhikaran in respect of such matter or thing.",
       "The expression Transferee used in these presents shall include in addition to the said " + d.tr + " his/her lawful heirs, successors, representatives, assigns, lessees and any person or persons in occupation of the said land or building erected thereon with the permission of the Estate Officer.  In witness whereof the parties hereunder respectively subscribed their names at the places and on the dates hereinafter, in each case specified."
     ];
     D.forEach(function (t, i) { p(t, { num: "(" + "abcd"[i] + ")", align: "justify" }); });
-    p("Signed by the said " + d.tr + " on the ___________ day of ____________ " + d.year + ".", { align: "justify", gap: 40 });
+    p("Signed by the said " + d.tr + " at " + d.city + " on the ___________ day of ____________ " + d.year + ".", { align: "justify", gap: 40 });
+    tail(d, p);
+    return B;
+  }
+
+  /* signatures + witnesses, common to both formats */
+  function tail(d, p) {
     p("SIGNATURE OF TRANSFEREE", { bold: true, align: "right", gap: 24 });
     /* grp: the whole group is kept on one page; if it does not fit, all of it moves to the next page */
     p("IN THE PRESENCE OF WITNESSES", { bold: true, align: "center", gap: 14, grp: "tw" });
@@ -134,7 +143,7 @@
     p(d.w2.line1, { num: "2.", bold: true, grp: "tw" });
     p(d.w2.line2, { indent: true, bold: true, gap: 30, grp: "tw" });
     p("SIGNATURE", { indent: true, gap: 18, grp: "tw" });
-    p("Signed for and on behalf of the Haryana Urban Development Authority and acting under his authority at " + d.city + " of the __________ day of __________ " + d.year + ".", { align: "justify", gap: 34, grp: "eo" });
+    p("Signed for and on behalf of the Haryana Shehri Vikas Pradhikaran and acting under his authority at " + d.city + " of the __________ day of __________ " + d.year + ".", { align: "justify", gap: 34, grp: "eo" });
     p("(ESTATE OFFICER)", { align: "right", gap: 14, grp: "eo" });
     p("IN THE PRESENCE OF WITNESSES", { bold: true, align: "center", gap: 10, grp: "eo" });
     p("1. Name______________________________", { gap: 0, grp: "eo" });
@@ -143,6 +152,55 @@
     p("2. Name______________________________", { gap: 0, grp: "eo" });
     p("H.S.V.P., " + d.city, { gap: 0, grp: "eo" });
     p("SERVICE(SIGNATURE)", { grp: "eo" });
+  }
+
+  /* ---------- deed text: site sold by (e-)auction ---------- */
+  function auctionBlocks(d) {
+    var B = [];
+    var p = function (text, o) { o = o || {}; o.text = text; B.push(o); };
+    var rs = function (n) { return n ? "Rs. " + inr(n) + "/- (Rupees " + words(n) + " only)" : "Rs. ________/- (Rupees ______________________________ only)"; };
+    var memo = d.memoNo || "_________________________________________________";
+    var memoDt = d.memoDate || "______________";
+    if (d.space) B.push({ space: true });
+    p("DEED OF CONVEYANCE OF RESIDENTIAL/COMMERCIAL/INSTITUTIONAL SITE SOLD BY E-AUCTION", { align: "center", bold: true, u: true, gap: 10 });
+    p("ON NON JUDICIAL STAMP PAPERS WORTH " + rs(d.duty), { bold: true, align: "justify", gap: 10 });
+    p("THIS DEED OF CONVEYANCE is made at " + d.city + " ON THE _______ DAY OF _________, " + d.year, { bold: true, align: "justify" });
+    p("BETWEEN", { bold: true, align: "center" });
+    p("THE HARYANA SHEHRI VIKAS PRADHIKARAN ACTING THROUGH THE ESTATE OFFICER (hereinafter called \u201cThe Vendor\u201d) of the one part;", { align: "justify" });
+    p("AND", { bold: true, align: "center" });
+    p(d.tr + " (hereinafter called \u201cThe Allottee\u201d) of the other part.", { bold: true, align: "justify" });
+    p("WHEREAS the land hereinafter described and intended to be hereby conveyed was owned by the vendor in full proprietary rights.", { align: "justify" });
+    p("AND WHEREAS the Vendor has sanctioned the sale of the said site to the Allottee in pursuance of his application dated " + d.appDate + " made under sub-regulation (1) of regulation (6) of the Haryana Shehri Vikas Pradhikaran (Disposal of Land and Buildings) Regulations, 1978 and the guidelines governing HSVP (hereinafter referred to as the said Regulations) to be used as a site for residential/commercial/institutional purpose in the Urban Area of " + d.city + ".", { align: "justify" });
+    p("AND WHEREAS the Vendor has fixed the price of the said land sold by auction at " + rs(d.total) + ".", { align: "justify" });
+    p("AND WHEREAS the Allottee has paid the full price as mentioned above.", { align: "justify" });
+    p("NOW THEREFORE, this deed witnesseth that for the purpose of carrying into effect the said sale and in consideration of the covenants of the Allottee hereinafter contained and the said sum of " + rs(d.total) + " having been paid by the Allottee, the receipt of which is acknowledged by the Estate Officer/Chief Administrator, the Vendor hereby grants and conveys unto the Allottee all the piece and parcel of Plot No. " + d.plotNo + ", Sector - " + d.sector + ", Urban Estate - " + d.city + ", area in square metres - " + d.area + " Sq. Mtrs., duly allotted vide Memo No. - " + memo + ", dated - " + memoDt + ", and more particularly described in the plan filed in the office of the Estate Officer, signed by the Estate Officer, Sr. No. ________________________, dated ____________________ (hereinafter called the \u201cSITE\u201d).", { align: "justify" });
+    p("To have and to hold the same unto and to the use of the Allottee subject to the exceptions, reservations, conditions and covenants hereinafter contained and each of them that is to say:", { align: "justify" });
+    p("(The Allottee shall have the right to possession and enjoyment of the site subject to adherence to the terms and conditions of the sale.)", { align: "justify" });
+    var C = [
+      "Any subsequent transfer of the site conveyed to the Allottee by this deed shall be subject to the prior written permission of the Estate Officer who, in turn, while granting the said permission to transfer, shall adhere to the rules, regulations and policies laid down under the HSVP Act, 1977. Provided that the Allottee may create a mortgage in the said property.",
+      "The Vendor reserves to himself all mines and minerals whatsoever in or under the said site with all such rights and powers as may be necessary or expedient for the purpose of searching for, working, obtaining, removing and enjoying the same at all such times and in such manner as the vendor shall think fit, with power to carry out any surface or any underground working and to let down the surface of all or any part of the said site and to sink pits, erect buildings, construct lines and generally appropriate and use the surface of the said site for the purpose of doing all such things as may be convenient or necessary for the full enjoyment of the exceptions and reservations hereinafter contained. Provided that the Allottee shall be entitled to receive from the Vendor such payment for the occupation by him of the surface and for the damage done to the surface or building on the said land by such works and workings or letting down as may be agreed upon between the vendor and the Allottee or, failing such agreement, as shall be ascertained by reference to arbitration.",
+      "The Allottee shall pay all general and local taxes, rates or cesses for the time being imposed or assessed on the said land by a competent authority.",
+      "The Allottee shall have to complete the construction within two years from the date of offer of possession of the said land in accordance with the relevant rules/regulations. Provided that the time limit for construction may be extended by the Estate Officer in case the failure to complete the building by the stipulated date was due to reasons beyond the control of the Allottee.",
+      "The Allottee shall not erect any building or make any addition/alteration without prior permission of the Estate Officer. No fragmentation of any land or building shall be permitted.",
+      "The vendor may by his officers and employees at all reasonable times and in a reasonable manner after twenty-four hours notice in writing enter in and upon any part of the land or building erected thereon for the purpose of ascertaining that the Allottee has duly performed and observed the covenants and conditions to be performed and observed by him under these presents.",
+      "The vendor shall have full rights, power and authority at all times to do through officers or employees all acts and things which may be necessary or expedient for the purpose of enforcing compliance with all or any of the terms, conditions and reservations herein contained and to recover from the Allottee as first charge upon the said site, the cost of doing all or any such acts and things and all costs incurred in connection therewith or in any way relating thereto.",
+      "The Allottee shall not use the said land for any purpose other than that for which it has been sold nor shall he use the building constructed on it for a purpose other than that for which it has been constructed except in accordance with the rules/regulations made under the Haryana Shehri Vikas Pradhikaran Act, 1977 (hereinafter referred to as the Act).",
+      "The Allottee shall accept and obey all the rules, regulations and orders made or issued under the Act. In the event of breach of any condition of sale, the Estate Officer may impose a penalty or resume the land or both in accordance with the provisions of the Act and the rules/regulations made thereunder. In the event of resumption, it shall be lawful for the Estate Officer, notwithstanding the waiver of any previous cause or right for re-entry thereon or any part thereof, to possess, retain and enjoy the same as to his former estate and the Allottee shall not be entitled to a refund of the sale price or any part thereof or to any compensation whatsoever on account of such re-entry except in accordance with the provisions of the said Act.",
+      "All the disputes and differences arising out of or in any way touching or concerning this deed whatsoever shall be referred to the sole arbitration of the Chief Administrator or any other officer appointed by him. It will not be an objection to such appointment that the arbitrator so appointed is a Government servant or officer or that, as the case may be, he has expressed his views on all or any of the matters in dispute or difference. The decision of such arbitrator shall be final and binding on the parties to this deed."
+    ];
+    C.forEach(function (t, i) { p(t, { num: (i + 1) + ".", align: "justify" }); });
+    p("If and so long as the Allottee shall fully perform and comply with and shall continue to so perform and comply with each and all the terms and conditions herein made and provided but not otherwise, the vendor will secure the Allottee full and peaceful enjoyment of the rights and privileges herein and hereby conveyed and assured.", { align: "justify" });
+    p("And it is hereby agreed and declared that unless a different meaning shall appear from the context: -", { align: "justify" });
+    var D = [
+      "The expression \u2018Chief Administrator\u2019 shall mean the Chief Administrator of the Authority as defined in clause (e) of section 2 of the Act.",
+      "The expression \u2018Estate Officer\u2019 shall mean a person appointed by the Authority under clause (I) of section 2 of the Act to perform the functions of Estate Officer under the Act in one or more than one urban area.",
+      "The expression \u2018vendor\u2019 used in these presents shall include, in addition to the Haryana Shehri Vikas Pradhikaran and in relation to any matter or anything contained in or arising out of these presents, every person duly authorized to act for or represent the Haryana Shehri Vikas Pradhikaran in respect of such matter or thing.",
+      "The expression \u2018Allottee\u2019 used in the instant deed shall include in addition to the said " + d.tr + " his/her lawful heirs and successors in occupation of the land or building erected thereon with the permission of the Estate Officer."
+    ];
+    D.forEach(function (t, i) { p(t, { num: "(" + "abcd"[i] + ")", align: "justify" }); });
+    p("IN WITNESS WHEREOF both the parties hereto have hereunder respectively subscribed their names at the places and on the dates hereinafter, in each case specified.", { align: "justify" });
+    p("Signed by the said " + d.tr + " at " + d.city + " on the ___________ day of ____________ " + d.year + ".", { align: "justify", gap: 40 });
+    tail(d, p);
     return B;
   }
 
@@ -174,7 +232,7 @@
     return B;
   }
   var KIND = {
-    deed: { blocks: function (d) { return blocks(d); }, base: "Conveyance-Deed", pdfFont: "helvetica", fs: 10.5, lh: 1.45, mx: 72, pageNo: true, wFont: "Verdana", wSz: 20, wMx: 1440, wLine: 300 },
+    deed: { blocks: function (d) { return d.auction ? auctionBlocks(d) : blocks(d); }, base: "Conveyance-Deed", pdfFont: "helvetica", fs: 10.5, lh: 1.45, mx: 72, pageNo: true, wFont: "Verdana", wSz: 20, wMx: 1440, wLine: 300 },
     letter: { onePage: true, blocks: function (d) { return letterBlocks(d); }, base: "Forwarding-Letter", pdfFont: "times", fs: 13, lh: 1.35, mx: 90, pageNo: false, wFont: "Times New Roman", wSz: 26, wMx: 1800, wLine: 276 }
   };
   var view = "letter";
@@ -184,6 +242,7 @@
   function render() {
     var d = data();
     $("owner2").hidden = owners() !== 2;
+    $("auctionFields").hidden = !d.auction;
     $("sdRate").textContent = d.rate + "%";
     $("sdExact").textContent = d.total ? "Rs " + inr(Math.floor(d.total * d.rate / 100)) + "." + ("0" + (d.total * d.rate % 100)).slice(-2) : "–";
     $("sdValue").textContent = d.total ? "Rs " + inr(d.duty) + "/-" : "–";

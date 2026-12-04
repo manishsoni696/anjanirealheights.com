@@ -53,7 +53,7 @@
   <div class="container">
     <div class="crumbs"><a href="/">Home</a> › <a href="/hsvp-transfer-fees/">HSVP</a> › Conveyance Deed</div>
     <h1>HSVP Conveyance Deed Generator</h1>
-    <p>Fill in the allottee, plot and witness details to prepare both documents needed to apply for an HSVP conveyance deed: the forwarding letter to the Estate Officer and the conveyance deed (Form ‘D’, Regulation 20). The e-stamp duty is calculated automatically, and both can be downloaded as PDF or Word.</p>
+    <p>Fill in the allottee, plot and witness details to prepare both documents needed to apply for an HSVP conveyance deed: the forwarding letter to the Estate Officer and the conveyance deed, for a plot sold by allotment (Form ‘D’, Regulation 20) or by e-auction. The e-stamp duty is calculated automatically, and both can be downloaded as PDF or Word.</p>
   </div>
 </section>
 
@@ -87,6 +87,8 @@
       </fieldset>
 
         <fieldset class="dset"><legend>Plot &amp; price</legend><div class="dgrid">
+          <div class="df df-full"><label>Plot sold by</label><div class="owners-toggle" role="radiogroup" aria-label="Plot sold by"><label><input type="radio" name="saleType" value="allot" style="width:auto;min-height:0;padding:0;box-shadow:none" checked> Allotment</label><label><input type="radio" name="saleType" value="auction" style="width:auto;min-height:0;padding:0;box-shadow:none"> Auction</label></div></div>
+          <div class="df-full" id="auctionFields" hidden><div class="dgrid"><div class="df"><label for="fMemoNo">Allotment memo no. (optional)</label><input id="fMemoNo" type="text" placeholder="Leave blank if not known" autocomplete="off"></div><div class="df"><label for="fMemoDate">Memo date (optional)</label><input id="fMemoDate" type="text" placeholder="DD.MM.YYYY" autocomplete="off"></div></div></div>
           <div class="df df-full"><label for="fTotal">Total cost of plot (Rs) <b>*</b></label><input id="fTotal" type="text" placeholder="e.g. 25,00,000" autocomplete="off" inputmode="numeric"></div>
           <p class="df-full tot-words" id="totWords"></p>
           <div class="df"><label for="fPlot">Plot no. <b>*</b></label><input id="fPlot" type="text" placeholder="e.g. 123" autocomplete="off" ></div>
@@ -176,6 +178,6 @@
 <a class="waFloat" href="https://wa.me/919306766244" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">💬</a>
 <script src="/assets/js/common.js?v=1" defer></script>
 
-<script src="/assets/js/deed.js?v=9" defer></script>
+<script src="/assets/js/deed.js?v=10" defer></script>
 </body>
 </html>
