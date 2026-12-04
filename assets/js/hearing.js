@@ -23,12 +23,20 @@
     return { people: ps, addr: addr, full: full };
   }
 
+  function kind() { var r = form.querySelector('input[name="hKind"]:checked'); return r ? r.value : "PLOT"; }
+  function syncKind() {
+    var k = kind(), t = k.charAt(0) + k.slice(1).toLowerCase();
+    $("hPlotLbl").firstChild.nodeValue = t + " no. ";
+    $("hUseLbl").textContent = t + " use";
+  }
+  form.addEventListener("change", function (e) { if (e.target.name === "hKind") { syncKind(); if (kind() === "SHOP") $("hUse").value = "commercial"; render(); } });
   function data() {
     var city = up($("hOffice").value) || "HISAR";
     var cityT = city; /* everything the user fills or picks is printed in CAPITAL letters */
     return {
       seller: party("s"), buyer: party("b"),
-      plot: "PLOT NO. - " + blank($("hPlot").value, 8) + ", SECTOR - " + blank($("hSector").value, 6) + ", " + city,
+      kind: kind(), k: kind().toLowerCase(),
+      plot: kind() + " NO. - " + blank($("hPlot").value, 8) + ", SECTOR - " + blank($("hSector").value, 6) + ", " + city,
       area: up($("hArea").value) || "______",
       use: ($("hUse").value || "residential").toUpperCase(),
       year: up($("hYear").value) || "20__",
@@ -56,7 +64,7 @@
     ["Indemnity Bond.", "Original Permission Letters.", "Affidavit by the transferee.", "Affidavit by the transferor.", "Copies of Identity proof.", "Sale Deed."]
       .forEach(function (t, i) { p(t, { num: "ABCDEF"[i] + ".", gap: 2 }); });
     B[B.length - 1].gap = 14;
-    p("I/We, therefore, request your good self that the said plot may kindly be transferred in the name/names of " + T + ".", { align: "justify", gap: 18 });
+    p("I/We, therefore, request your good self that the said " + d.k + " may kindly be transferred in the name/names of " + T + ".", { align: "justify", gap: 18 });
     p("Thank You.", { align: "center", gap: 24 });
     p("Sincerely", { align: "right", gap: 4 });
     p("Place: " + d.cityT + ".", { gap: 40 });
@@ -73,7 +81,7 @@
     [
       "That the said transfer which is sought in the name/names of " + T + " is a friendly transfer and in case the Haryana Shehri Vikas Pradhikaran suffers any loss on account of this transfer in their names, the executants, their property and their persons shall be liable to make good the loss which may be sustained by the Haryana Shehri Vikas Pradhikaran or its employees on account of this transfer.",
       "That the legal heirs and successors of the executants shall also be liable to make good the loss, if any, suffered by the Haryana Shehri Vikas Pradhikaran.",
-      "That in case any legal heirs or other persons make any claim regarding this plot, the litigation of the same will also be made good by the executants and their properties and persons."
+      "That in case any legal heirs or other persons make any claim regarding this " + d.k + ", the litigation of the same will also be made good by the executants and their properties and persons."
     ].forEach(function (t, i) { p(t, { num: (i + 1) + ".", align: "justify" }); });
     p("In the presence of the following witnesses, this Indemnity Bond is signed at " + d.cityT + ".", { gap: 14, grp: "iw" });
     p("WITNESSES", { bold: true, u: true, gap: 26, grp: "iw" });
@@ -100,12 +108,12 @@
     p("I/We, " + T + " do hereby solemnly affirm and declare as under: -", { align: "justify" });
     [
       "That I/We accept the allotment of the " + d.use + " " + d.plot + " measuring " + d.area + " SQ. MTRS. inclusive of incidental space allotted.",
-      "That I/We further undertake to make payment of all the outstanding dues or such amount as may be due or become liable/due against this plot at any later stage along with interest for delay @ 14% / 15% w.e.f. the due date to the date of deposit.",
+      "That I/We further undertake to make payment of all the outstanding dues or such amount as may be due or become liable/due against this " + d.k + " at any later stage along with interest for delay @ 14% / 15% w.e.f. the due date to the date of deposit.",
       "That I/We shall not raise any dispute in respect of interest paid by the transferor in respect of delayed payment of installment/enhanced compensation/possession interest in respect of the plot/building as per the policy of the Authority decided from time to time.",
-      "That I/We accept the terms and conditions relating to the allotment of the plot and incidental open space, if any, and shall abide by the provisions of the Haryana Shehri Vikas Pradhikaran Act, 1977 and the rules/regulations applicable thereunder and amended from time to time.",
+      "That I/We accept the terms and conditions relating to the allotment of the " + d.k + " and incidental open space, if any, and shall abide by the provisions of the Haryana Shehri Vikas Pradhikaran Act, 1977 and the rules/regulations applicable thereunder and amended from time to time.",
       "That in case it is found that the use has been changed from " + d.use + ", then the Estate Officer shall be entitled to take the benefit of the other use as per standard assessment.",
-      "That I/We shall not use the plot for any purpose other than that for which it is allotted.",
-      "That I/We have purchased the said plot from " + S + " and am/are fully satisfied with regard to the completion of all the development works in the area (applicable only where possession has already been offered/taken)."
+      "That I/We shall not use the " + d.k + " for any purpose other than that for which it is allotted.",
+      "That I/We have purchased the said " + d.k + " from " + S + " and am/are fully satisfied with regard to the completion of all the development works in the area (applicable only where possession has already been offered/taken)."
     ].forEach(function (t, i) { p(t, { num: (i + 1) + ".", align: "justify" }); });
     p("PLACE: " + d.city, { gap: 2 });
     p("DATE:", { gap: 26 });
@@ -138,7 +146,7 @@
   render();
 
   function valid() {
-    var miss = [], req = [["hPlot", "Plot no."], ["hSector", "Sector"]];
+    var miss = [], req = [["hPlot", kind().charAt(0) + kind().slice(1).toLowerCase() + " no."], ["hSector", "Sector"]];
     lists.s.list().forEach(function (o, i) { if (!o.name.trim()) miss.push("Seller " + (i + 1) + " name"); });
     lists.b.list().forEach(function (o, i) { if (!o.name.trim()) miss.push("Purchaser " + (i + 1) + " name"); });
     req.forEach(function (x) { if (!String($(x[0]).value).trim()) miss.push(x[1]); });
@@ -148,7 +156,8 @@
   function alertBox(t) { var a = $("deedMsg"); a.textContent = t; a.hidden = !t; }
   function fileBase() {
     var pl = up($("hPlot").value).replace(/[^A-Z0-9]+/g, "-"), sc = up($("hSector").value).replace(/[^A-Z0-9]+/g, "-").replace(/-+$/, "");
-    return "Hearing-Set" + (pl ? "-Plot-" + pl : "") + (sc ? "-Sector-" + sc : "");
+    var kn = kind().charAt(0) + kind().slice(1).toLowerCase();
+    return "Hearing-Set" + (pl ? "-" + kn + "-" + pl : "") + (sc ? "-Sector-" + sc : "");
   }
   function load(src) {
     return new Promise(function (res, rej) {
@@ -307,6 +316,6 @@
   $("btnPdf").addEventListener("click", function () { makePdf(this); });
   $("btnDocx").addEventListener("click", function () { makeDocx(this); });
   $("btnReset").addEventListener("click", function () {
-    setTimeout(function () { lists.s.reset(); lists.b.reset(); $("hYear").value = String(new Date().getFullYear()); $("hOffice").value = "Hisar"; render(); alertBox(""); }, 0);
+    setTimeout(function () { syncKind(); lists.s.reset(); lists.b.reset(); $("hYear").value = String(new Date().getFullYear()); $("hOffice").value = "Hisar"; render(); alertBox(""); }, 0);
   });
 })();

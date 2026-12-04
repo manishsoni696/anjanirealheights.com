@@ -78,12 +78,13 @@
         <div class="dgrid"><div class="df df-full"><label for="bAddr">Address (R/O)</label><input id="bAddr" type="text" placeholder="House no., street / sector, city" autocomplete="off"></div></div>
         </fieldset>
 
-        <fieldset class="dset"><legend>Plot</legend><div class="dgrid">
-          <div class="df"><label for="hPlot">Plot no. <b>*</b></label><input id="hPlot" type="text" placeholder="e.g. 123" autocomplete="off"></div>
+        <fieldset class="dset"><legend>Property</legend><div class="dgrid">
+          <div class="df df-full"><label>Property type</label><div class="owners-toggle" role="radiogroup" aria-label="Property type"><label><input type="radio" name="hKind" value="PLOT" style="width:auto;min-height:0;padding:0;box-shadow:none" checked> Plot</label><label><input type="radio" name="hKind" value="HOUSE" style="width:auto;min-height:0;padding:0;box-shadow:none"> House</label><label><input type="radio" name="hKind" value="SHOP" style="width:auto;min-height:0;padding:0;box-shadow:none"> Shop</label></div></div>
+          <div class="df"><label for="hPlot" id="hPlotLbl">Plot no. <b>*</b></label><input id="hPlot" type="text" placeholder="e.g. 123" autocomplete="off"></div>
           <div class="df"><label for="hSector">Sector <b>*</b></label><input id="hSector" type="text" placeholder="e.g. 33, PART - I" autocomplete="off"></div>
           <div class="df"><label for="hOffice">HSVP Estate Office / City</label><select id="hOffice"><option value="Adampur">Adampur</option><option value="Ambala">Ambala</option><option value="Bahadurgarh">Bahadurgarh</option><option value="Bhiwani">Bhiwani</option><option value="Dadri">Dadri</option><option value="Dharuhera">Dharuhera</option><option value="Faridabad">Faridabad</option><option value="Faridabad II">Faridabad II</option><option value="Fatehabad">Fatehabad</option><option value="Gharaunda">Gharaunda</option><option value="Gohana">Gohana</option><option value="Gurgaon">Gurgaon</option><option value="Gurgaon II">Gurgaon II</option><option value="Hansi">Hansi</option><option value="Hathin">Hathin</option><option value="Hisar" selected>Hisar</option><option value="Jagadhri">Jagadhri</option><option value="Jhajjar">Jhajjar</option><option value="Jind">Jind</option><option value="Kaithal">Kaithal</option><option value="Karnal">Karnal</option><option value="Kurukshetra">Kurukshetra</option><option value="Mahendergarh">Mahendergarh</option><option value="Murthal">Murthal</option><option value="Naraingarh">Naraingarh</option><option value="Narnaul">Narnaul</option><option value="Nuh">Nuh</option><option value="Palwal">Palwal</option><option value="Panchkula">Panchkula</option><option value="Panipat">Panipat</option><option value="Pataudi">Pataudi</option><option value="Pehowa">Pehowa</option><option value="Pinjore">Pinjore</option><option value="Ratia">Ratia</option><option value="Rewari">Rewari</option><option value="RGEC">RGEC</option><option value="Rohtak">Rohtak</option><option value="Rozka Meo">Rozka Meo</option><option value="Safidon">Safidon</option><option value="Shahbad">Shahbad</option><option value="Sirsa">Sirsa</option><option value="Sonipat">Sonipat</option><option value="Taoru">Taoru</option><option value="Taraori">Taraori</option></select></div>
           <div class="df"><label for="hArea">Area (sq. metres)</label><input id="hArea" type="text" placeholder="e.g. 250" autocomplete="off" inputmode="decimal"></div>
-          <div class="df"><label for="hUse">Plot use</label><select id="hUse"><option value="residential">Residential</option><option value="commercial">Commercial</option><option value="industrial">Industrial</option><option value="institutional">Institutional</option></select></div>
+          <div class="df"><label for="hUse" id="hUseLbl">Plot use</label><select id="hUse"><option value="residential">Residential</option><option value="commercial">Commercial</option><option value="industrial">Industrial</option><option value="institutional">Institutional</option></select></div>
           <div class="df"><label for="hYear">Year</label><input id="hYear" type="text" placeholder="" autocomplete="off" inputmode="numeric" maxlength="4"></div>
         </div></fieldset>
 
@@ -157,7 +158,7 @@
 <script src="/assets/js/common.js?v=1" defer></script>
 
 <script src="/assets/js/people.js?v=1" defer></script>
-<script src="/assets/js/hearing.js?v=3" defer></script>
+<script src="/assets/js/hearing.js?v=4" defer></script>
 <script src="/assets/js/navmenu.js?v=1" defer></script>
 </body>
 </html>
