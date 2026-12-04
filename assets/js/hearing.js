@@ -11,13 +11,15 @@
   /* ---------- helpers ---------- */
   function up(s) { return String(s || "").trim().replace(/\s+/g, " ").toUpperCase(); }
   function blank(v, n) { v = up(v); return v || new Array(n || 12).join("_"); }
-  function count(name) { var r = form.querySelector('input[name="' + name + '"]:checked'); return r && r.value === "2" ? 2 : 1; }
-  function person(pre, i) { return { name: blank($(pre + i + "Name").value, 20), rel: $(pre + i + "Rel").value + " " + blank($(pre + i + "RelName").value, 16) }; }
+  var ready = false, onCh = function () { if (ready) render(); };
+  var lists = {
+    s: window.ARHPeople({ box: "sellerList", addBtn: "addSeller", prefix: "s", label: "Seller", onChange: onCh }),
+    b: window.ARHPeople({ box: "buyerList", addBtn: "addBuyer", prefix: "b", label: "Purchaser", onChange: onCh })
+  };
   function party(pre) {
-    var n = count(pre === "s" ? "sellers" : "buyers"), ps = [person(pre, 1)];
-    if (n === 2) ps.push(person(pre, 2));
+    var ps = lists[pre].list().map(function (p) { return { name: blank(p.name, 20), rel: p.rel + " " + blank(p.relName, 16) }; }), n = ps.length;
     var addr = blank($(pre + "Addr").value, 30);
-    var full = ps.map(function (p) { return p.name + " " + p.rel; }).join(" AND ") + (n === 2 ? " BOTH" : "") + " R/O " + addr;
+    var full = ps.map(function (p) { return p.name + " " + p.rel; }).join(" AND ") + (n === 2 ? " BOTH" : n > 2 ? " ALL" : "") + " R/O " + addr;
     return { people: ps, addr: addr, full: full };
   }
 
@@ -118,8 +120,6 @@
   /* ---------- live preview ---------- */
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function render() {
-    $("seller2").hidden = count("sellers") !== 2;
-    $("buyer2").hidden = count("buyers") !== 2;
     var h = "";
     blocks(data()).forEach(function (b) {
       if (b.brk) { h += '<div class="dp-brk">Next page</div>'; return; }
@@ -134,12 +134,13 @@
   form.addEventListener("input", render);
   form.addEventListener("change", render);
   $("hYear").value = $("hYear").value || String(new Date().getFullYear());
+  ready = true;
   render();
 
   function valid() {
-    var miss = [], req = [["s1Name", "Seller 1 name"], ["b1Name", "Purchaser 1 name"], ["hPlot", "Plot no."], ["hSector", "Sector"]];
-    if (count("sellers") === 2) req.push(["s2Name", "Seller 2 name"]);
-    if (count("buyers") === 2) req.push(["b2Name", "Purchaser 2 name"]);
+    var miss = [], req = [["hPlot", "Plot no."], ["hSector", "Sector"]];
+    lists.s.list().forEach(function (o, i) { if (!o.name.trim()) miss.push("Seller " + (i + 1) + " name"); });
+    lists.b.list().forEach(function (o, i) { if (!o.name.trim()) miss.push("Purchaser " + (i + 1) + " name"); });
     req.forEach(function (x) { if (!String($(x[0]).value).trim()) miss.push(x[1]); });
     if (miss.length) { alertBox("Please fill: " + miss.join(", ")); return false; }
     alertBox(""); return true;
@@ -306,6 +307,6 @@
   $("btnPdf").addEventListener("click", function () { makePdf(this); });
   $("btnDocx").addEventListener("click", function () { makeDocx(this); });
   $("btnReset").addEventListener("click", function () {
-    setTimeout(function () { $("hYear").value = String(new Date().getFullYear()); $("hOffice").value = "Hisar"; render(); alertBox(""); }, 0);
+    setTimeout(function () { lists.s.reset(); lists.b.reset(); $("hYear").value = String(new Date().getFullYear()); $("hOffice").value = "Hisar"; render(); alertBox(""); }, 0);
   });
 })();

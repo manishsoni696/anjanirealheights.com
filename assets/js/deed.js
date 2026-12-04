@@ -42,13 +42,13 @@
     return v ? parseInt(v, 10) : 0;
   }
   function saleType() { var r = form.querySelector('input[name="saleType"]:checked'); return r ? r.value : "allot"; }
-  function owners() { var r = form.querySelector('input[name="owners"]:checked'); return r && r.value === "2" ? 2 : 1; }
+  var ready = false;
+  var people = window.ARHPeople({ box: "ownerList", addBtn: "addOwner", prefix: "o", label: "Owner", gender: true, onChange: function () { if (ready) render(); } });
   function rate() {
-    var g1 = $("fGender").value;
-    if (owners() === 1) return g1 === "female" ? 5 : 7;
-    var g2 = $("f2Gender").value;
-    if (g1 !== g2) return 6;             /* joint: male + female */
-    return g1 === "female" ? 5 : 7;      /* both female 5%, both male 7% */
+    var g = people.list().map(function (p) { return p.gender; });
+    if (g.every(function (x) { return x === "female"; })) return 5;   /* all female 5% */
+    if (g.every(function (x) { return x !== "female"; })) return 7;   /* all male 7% */
+    return 6;                                                          /* male + female together 6% */
   }
   function stampDuty(total, r) { return Math.ceil((total * r) / 10000) * 100; } /* rounded UP to the next Rs 100 */
   function blank(v, n) { v = up(v); return v || new Array(n || 12).join("_"); }
@@ -56,11 +56,9 @@
   /* ---------- read form ---------- */
   function data() {
     var total = amount(), r = rate();
-    var p1 = blank($("fName").value, 20) + " " + $("fRel").value + " " + blank($("fRelName").value, 16);
-    var joint = owners() === 2;
-    var tr = joint
-      ? p1 + " AND " + blank($("f2Name").value, 20) + " " + $("f2Rel").value + " " + blank($("f2RelName").value, 16) + " BOTH R/O " + blank($("fAddr").value, 30) + ", HARYANA"
-      : p1 + " R/O " + blank($("fAddr").value, 30) + ", HARYANA";
+    var ps = people.list().map(function (p) { return { n: blank(p.name, 20), r: p.rel + " " + blank(p.relName, 16) }; });
+    var joint = ps.length > 1;
+    var tr = ps.map(function (p) { return p.n + " " + p.r; }).join(" AND ") + (ps.length === 2 ? " BOTH" : ps.length > 2 ? " ALL" : "") + " R/O " + blank($("fAddr").value, 30) + ", HARYANA";
     var w = function (i) {
       return {
         line1: blank($("w" + i + "Name").value, 20) + " " + $("w" + i + "Rel").value + " SH " + blank($("w" + i + "Father").value, 16),
@@ -76,9 +74,7 @@
       appDate: up($("fAppDate").value) || "_________",
       year: up($("fYear").value) || "20__",
       city: city, w1: w(1), w2: w(2), joint: joint,
-      p1n: blank($("fName").value, 20), p1r: $("fRel").value + " " + blank($("fRelName").value, 16),
-      p2n: joint ? blank($("f2Name").value, 20) : "", p2r: joint ? $("f2Rel").value + " " + blank($("f2RelName").value, 16) : "",
-      p1: p1, p2: joint ? blank($("f2Name").value, 20) + " " + $("f2Rel").value + " " + blank($("f2RelName").value, 16) : "",
+      ps: ps,
       addr: blank($("fAddr").value, 30), phone: String($("fPhone").value || "").trim(),
       office: up($("fOffice").value) || "HISAR",
       plotNo: blank($("fPlot").value, 8), sector: blank($("fSector").value, 6),
@@ -212,8 +208,7 @@
     var plot = "Plot No. – " + d.plotNo + ", Sector – " + d.sector + ", " + d.city;
     var addr = "R/O " + d.addr + (/HARYANA$/.test(d.addr) ? "" : ", HARYANA");
     p("From:-", { gap: 10 });
-    p(d.p1n, { bold: true, gap: 2 }); p(d.p1r, { bold: true, gap: 2 });
-    if (d.joint) { p("AND", { gap: 2 }); p(d.p2n, { bold: true, gap: 2 }); p(d.p2r, { bold: true, gap: 2 }); }
+    d.ps.forEach(function (o, i) { if (i) p("AND", { gap: 2 }); p(o.n, { bold: true, gap: 2 }); p(o.r, { bold: true, gap: 2 }); });
     p(addr, { gap: 22 });
     p("To", { gap: 2 });
     p("The Estate Officer,", { gap: 2 });
@@ -227,8 +222,7 @@
     p("Stamp Duty – Rs. " + (d.duty ? inr(d.duty) : "________") + "/-", { gap: 22 });
     p("Thanking You.", { align: "center", gap: 10 });
     p("REGARDS", { align: "right", gap: 60, grp: "sg" });
-    p(d.p1n, { sig: true, bold: true, gap: 2, grp: "sg" }); p(d.p1r, { sig: true, bold: true, gap: 2, grp: "sg" });
-    if (d.joint) { p(d.p2n, { sig: true, bold: true, gap: 2, grp: "sg" }); p(d.p2r, { sig: true, bold: true, gap: 2, grp: "sg" }); }
+    d.ps.forEach(function (o) { p(o.n, { sig: true, bold: true, gap: 2, grp: "sg" }); p(o.r, { sig: true, bold: true, gap: 2, grp: "sg" }); });
     p(addr, { sig: true, gap: 2, grp: "sg" });
     if (d.phone) p("Mobile: " + d.phone, { sig: true, grp: "sg" });
     return B;
@@ -243,7 +237,6 @@
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function render() {
     var d = data();
-    $("owner2").hidden = owners() !== 2;
     $("auctionFields").hidden = !d.auction;
     $("sdRate").textContent = d.rate + "%";
     $("sdExact").textContent = d.total ? "Rs " + inr(Math.floor(d.total * d.rate / 100)) + "." + ("0" + (d.total * d.rate % 100)).slice(-2) : "–";
@@ -266,12 +259,13 @@
   form.addEventListener("change", render);
   $("fTotal").addEventListener("blur", function () { var a = amount(); if (a) this.value = inr(a); });
   $("fYear").value = $("fYear").value || String(new Date().getFullYear());
+  ready = true;
   render();
 
   function valid() {
     var miss = [];
-    var req = [["fName", "Owner 1 name"], ["fTotal", "Total cost"], ["fPlot", "Plot no."], ["fSector", "Sector"]];
-    if (owners() === 2) req.push(["f2Name", "Owner 2 name"]);
+    people.list().forEach(function (o, i) { if (!o.name.trim()) miss.push("Owner " + (i + 1) + " name"); });
+    var req = [["fTotal", "Total cost"], ["fPlot", "Plot no."], ["fSector", "Sector"]];
     req.forEach(function (x) {
       if (!String($(x[0]).value).trim()) miss.push(x[1]);
     });
@@ -282,7 +276,7 @@
   }
   function alertBox(t) { var a = $("deedMsg"); a.textContent = t; a.hidden = !t; }
   function fileBase(kind) {
-    var n = up($("fName").value).replace(/[^A-Z0-9]+/g, "-").replace(/^-|-$/g, "");
+    var n = up((people.list()[0] || {}).name).replace(/[^A-Z0-9]+/g, "-").replace(/^-|-$/g, "");
     var pl = up($("fPlot").value).replace(/[^A-Z0-9]+/g, "-");
     return KIND[kind].base + (pl ? "-Plot-" + pl : "") + (n ? "-" + n : "");
   }
@@ -418,6 +412,6 @@
   });
 
   $("btnReset").addEventListener("click", function () {
-    setTimeout(function () { $("fYear").value = String(new Date().getFullYear()); $("fOffice").value = "Hisar"; render(); alertBox(""); }, 0);
+    setTimeout(function () { people.reset(); $("fYear").value = String(new Date().getFullYear()); $("fOffice").value = "Hisar"; render(); alertBox(""); }, 0);
   });
 })();

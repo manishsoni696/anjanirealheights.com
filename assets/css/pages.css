@@ -344,3 +344,10 @@ table.rates mark { background: #ffe58a; padding: 0 1px; }
 .dp-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 26px; }
 .dp-cols p { margin: 0; }
 @media (max-width: 600px) { .dp-brk { margin: 22px -18px; } }
+/* ===== Repeatable persons (owners / sellers / purchasers) ===== */
+.owner-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.owner-rm { border: 0; background: none; color: #c0392b; font: inherit; font-size: 12.5px; font-weight: 600; letter-spacing: 0; text-transform: none; cursor: pointer; padding: 6px 4px; }
+.owner-rm:hover { text-decoration: underline; }
+.add-person { width: 100%; border: 1.5px dashed var(--primary); background: #f3f8fc; color: var(--primary); border-radius: 12px; padding: 12px; font: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer; min-height: 46px; margin: 0 0 14px; }
+.add-person:hover { background: #eaf3fb; }
+.add-person[hidden] { display: none; }

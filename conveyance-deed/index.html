@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css?v=11">
-<link rel="stylesheet" href="/assets/css/pages.css?v=8">
+<link rel="stylesheet" href="/assets/css/pages.css?v=9">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "HSVP Conveyance Deed Generator", "url": "https://anjanirealheights.com/conveyance-deed/", "publisher": {"@type": "RealEstateAgent", "name": "Anjani Real Heights", "url": "https://anjanirealheights.com"}}</script>
 </head>
 <body class="inner" id="top">
@@ -67,24 +67,10 @@
     <div class="deed-wrap">
       <form id="deedForm" class="deed-form" autocomplete="off" onsubmit="return false">
         <fieldset class="dset"><legend>Allottee / transferee</legend>
-        <div class="owners-toggle" role="radiogroup" aria-label="Number of owners">
-          <label><input type="radio" name="owners" value="1" checked> One owner</label>
-          <label><input type="radio" name="owners" value="2"> Two owners (joint)</label>
-        </div>
-        <div class="owner" id="owner1"><p class="owner-h">Owner 1</p><div class="dgrid">
-          <div class="df df-full"><label for="fName">Name <b>*</b></label><input id="fName" type="text" placeholder="Full name" autocomplete="off"></div>
-          <div class="df"><label for="fRel">Relation</label><select id="fRel"><option value="S/O">S/O (son of)</option><option value="W/O">W/O (wife of)</option><option value="D/O">D/O (daughter of)</option></select></div>
-          <div class="df"><label for="fRelName">Father’s / husband’s name</label><input id="fRelName" type="text" placeholder="Father’s or husband’s full name" autocomplete="off"></div>
-          <div class="df"><label for="fGender">Gender (for stamp duty)</label><select id="fGender"><option value="male">Male</option><option value="female">Female</option></select></div>
-        </div></div>
-        <div class="owner" id="owner2" hidden><p class="owner-h">Owner 2</p><div class="dgrid">
-          <div class="df df-full"><label for="f2Name">Name <b>*</b></label><input id="f2Name" type="text" placeholder="Full name" autocomplete="off"></div>
-          <div class="df"><label for="f2Rel">Relation</label><select id="f2Rel"><option value="S/O">S/O (son of)</option><option value="W/O">W/O (wife of)</option><option value="D/O">D/O (daughter of)</option></select></div>
-          <div class="df"><label for="f2RelName">Father’s / husband’s name</label><input id="f2RelName" type="text" placeholder="Father’s or husband’s full name" autocomplete="off"></div>
-          <div class="df"><label for="f2Gender">Gender (for stamp duty)</label><select id="f2Gender"><option value="male">Male</option><option value="female">Female</option></select></div>
-        </div></div>
+        <div id="ownerList"></div>
+        <button type="button" class="add-person" id="addOwner">+ Add another owner</button>
         <div class="dgrid"><div class="df df-full"><label for="fAddr">Address (R/O)</label><input id="fAddr" type="text" placeholder="House no., street / sector, city" autocomplete="off"></div><div class="df"><label for="fPhone">Mobile no. (for forwarding letter)</label><input id="fPhone" type="tel" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="10-digit mobile number" autocomplete="off"></div></div>
-        <p class="duty-note">Stamp duty: male 7%, female 5%, joint (male + female) 6%.</p>
+        <p class="duty-note">Stamp duty: all male 7%, all female 5%, male and female together 6%.</p>
       </fieldset>
 
         <fieldset class="dset"><legend>Plot &amp; price</legend><div class="dgrid">
@@ -179,6 +165,7 @@
 <a class="waFloat" href="https://wa.me/919306766244" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">💬</a>
 <script src="/assets/js/common.js?v=1" defer></script>
 
-<script src="/assets/js/deed.js?v=11" defer></script>
+<script src="/assets/js/people.js?v=1" defer></script>
+<script src="/assets/js/deed.js?v=12" defer></script>
 </body>
 </html>
