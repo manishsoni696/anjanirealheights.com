@@ -25,12 +25,12 @@
 
   function data() {
     var city = up($("hOffice").value) || "HISAR";
-    var cityT = city.charAt(0) + city.slice(1).toLowerCase();
+    var cityT = city; /* everything the user fills or picks is printed in CAPITAL letters */
     return {
       seller: party("s"), buyer: party("b"),
       plot: "PLOT NO. - " + blank($("hPlot").value, 8) + ", SECTOR - " + blank($("hSector").value, 6) + ", " + city,
       area: up($("hArea").value) || "______",
-      use: ($("hUse").value || "residential").toLowerCase(),
+      use: ($("hUse").value || "residential").toUpperCase(),
       year: up($("hYear").value) || "20__",
       city: city, cityT: cityT,
       w1: { name: blank($("hw1Name").value, 24), addr: blank($("hw1Addr").value, 24) },

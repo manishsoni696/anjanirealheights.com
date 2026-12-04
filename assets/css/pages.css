@@ -376,3 +376,5 @@ table.rates mark { background: #ffe58a; padding: 0 1px; }
   .nav .nav-dd__menu a { justify-content: center; padding: 11px 10px; min-height: 44px; display: flex; align-items: center; margin: 0 !important; background: none; }
   .nav .nav-dd__menu a[aria-current="page"] { background: #e3eef8; border-radius: 8px; }
 }
+/* document forms: show typed text in capitals, exactly as it will print (placeholders stay normal) */
+.deed-form input[type="text"]:not(:placeholder-shown) { text-transform: uppercase; }
