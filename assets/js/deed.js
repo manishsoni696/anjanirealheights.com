@@ -73,6 +73,8 @@
       appDate: up($("fAppDate").value) || "_________",
       year: up($("fYear").value) || "20__",
       city: city, w1: w(1), w2: w(2), joint: joint,
+      p1n: blank($("fName").value, 20), p1r: $("fRel").value + " " + blank($("fRelName").value, 16),
+      p2n: joint ? blank($("f2Name").value, 20) : "", p2r: joint ? $("f2Rel").value + " " + blank($("f2RelName").value, 16) : "",
       p1: p1, p2: joint ? blank($("f2Name").value, 20) + " " + $("f2Rel").value + " " + blank($("f2RelName").value, 16) : "",
       addr: blank($("fAddr").value, 30), phone: String($("fPhone").value || "").trim(),
       office: up($("fOffice").value) || "HISAR",
@@ -124,22 +126,23 @@
     D.forEach(function (t, i) { p(t, { num: "(" + "abcd"[i] + ")", align: "justify" }); });
     p("Signed by the said " + d.tr + " on the ___________ day of ____________ " + d.year + ".", { align: "justify", gap: 40 });
     p("SIGNATURE OF TRANSFEREE", { bold: true, align: "right", gap: 24 });
-    p("IN THE PRESENCE OF WITNESSES", { bold: true, align: "center", gap: 14 });
-    p(d.w1.line1, { num: "1.", bold: true });
-    p(d.w1.line2, { indent: true, bold: true, gap: 30 });
-    p("SIGNATURE", { indent: true, gap: 14 });
-    p(d.w2.line1, { num: "2.", bold: true });
-    p(d.w2.line2, { indent: true, bold: true, gap: 30 });
-    p("SIGNATURE", { indent: true, gap: 18 });
-    p("Signed for and on behalf of the Haryana Urban Development Authority and acting under his authority at " + d.city + " of the __________ day of __________ " + d.year + ".", { align: "justify", gap: 34, keep: 230 });
-    p("(ESTATE OFFICER)", { align: "right", gap: 14 });
-    p("IN THE PRESENCE OF WITNESSES", { bold: true, align: "center", gap: 10 });
-    p("1. Name______________________________", { gap: 0 });
-    p("H.S.V.P., " + d.city, { gap: 0 });
-    p("SERVICE(SIGNATURE)", { gap: 14 });
-    p("2. Name______________________________", { gap: 0 });
-    p("H.S.V.P., " + d.city, { gap: 0 });
-    p("SERVICE(SIGNATURE)");
+    /* grp: the whole group is kept on one page; if it does not fit, all of it moves to the next page */
+    p("IN THE PRESENCE OF WITNESSES", { bold: true, align: "center", gap: 14, grp: "tw" });
+    p(d.w1.line1, { num: "1.", bold: true, grp: "tw" });
+    p(d.w1.line2, { indent: true, bold: true, gap: 30, grp: "tw" });
+    p("SIGNATURE", { indent: true, gap: 14, grp: "tw" });
+    p(d.w2.line1, { num: "2.", bold: true, grp: "tw" });
+    p(d.w2.line2, { indent: true, bold: true, gap: 30, grp: "tw" });
+    p("SIGNATURE", { indent: true, gap: 18, grp: "tw" });
+    p("Signed for and on behalf of the Haryana Urban Development Authority and acting under his authority at " + d.city + " of the __________ day of __________ " + d.year + ".", { align: "justify", gap: 34, grp: "eo" });
+    p("(ESTATE OFFICER)", { align: "right", gap: 14, grp: "eo" });
+    p("IN THE PRESENCE OF WITNESSES", { bold: true, align: "center", gap: 10, grp: "eo" });
+    p("1. Name______________________________", { gap: 0, grp: "eo" });
+    p("H.S.V.P., " + d.city, { gap: 0, grp: "eo" });
+    p("SERVICE(SIGNATURE)", { gap: 14, grp: "eo" });
+    p("2. Name______________________________", { gap: 0, grp: "eo" });
+    p("H.S.V.P., " + d.city, { gap: 0, grp: "eo" });
+    p("SERVICE(SIGNATURE)", { grp: "eo" });
     return B;
   }
 
@@ -149,8 +152,8 @@
     var plot = "Plot No. – " + d.plotNo + ", Sector – " + d.sector + ", " + d.city;
     var addr = "R/O " + d.addr + (/HARYANA$/.test(d.addr) ? "" : ", HARYANA");
     p("From:-", { gap: 10 });
-    p(d.p1, { bold: true, gap: 2 });
-    if (d.joint) { p("AND", { gap: 2 }); p(d.p2, { bold: true, gap: 2 }); }
+    p(d.p1n, { bold: true, gap: 2 }); p(d.p1r, { bold: true, gap: 2 });
+    if (d.joint) { p("AND", { gap: 2 }); p(d.p2n, { bold: true, gap: 2 }); p(d.p2r, { bold: true, gap: 2 }); }
     p(addr, { gap: 22 });
     p("To", { gap: 2 });
     p("The Estate Officer,", { gap: 2 });
@@ -163,11 +166,11 @@
     p("Cost of Plot – Rs. " + (d.total ? inr(d.total) : "________") + "/-", { gap: 4 });
     p("Stamp Duty – Rs. " + (d.duty ? inr(d.duty) : "________") + "/-", { gap: 22 });
     p("Thanking You.", { align: "center", gap: 10 });
-    p("REGARDS", { align: "right", gap: 60 });
-    p(d.p1, { sig: true, bold: true, gap: 2 });
-    if (d.joint) p(d.p2, { sig: true, bold: true, gap: 2 });
-    p(addr, { sig: true, gap: 2 });
-    if (d.phone) p("Mobile: " + d.phone, { sig: true });
+    p("REGARDS", { align: "right", gap: 60, grp: "sg" });
+    p(d.p1n, { sig: true, bold: true, gap: 2, grp: "sg" }); p(d.p1r, { sig: true, bold: true, gap: 2, grp: "sg" });
+    if (d.joint) { p(d.p2n, { sig: true, bold: true, gap: 2, grp: "sg" }); p(d.p2r, { sig: true, bold: true, gap: 2, grp: "sg" }); }
+    p(addr, { sig: true, gap: 2, grp: "sg" });
+    if (d.phone) p("Mobile: " + d.phone, { sig: true, grp: "sg" });
     return B;
   }
   var KIND = {
@@ -247,14 +250,26 @@
         words.forEach(function (w) { doc.text(w, cx, y); cx += doc.getTextWidth(w) + gap; });
       }
       doc.setFontSize(FS);
-      K.blocks(data()).forEach(function (b) {
+      function geo(b) {
+        if (b.sig) return { x: MX + CW * 0.42, w: CW * 0.58 };
+        if (b.num || b.indent) return { x: MX + NUMW, w: CW - NUMW };
+        return { x: MX, w: CW };
+      }
+      function split(b) { doc.setFont(F, b.bold ? "bold" : "normal"); return doc.splitTextToSize(b.text.replace(/\s+/g, " "), geo(b).w); }
+      var BL = K.blocks(data()), curGrp = null;
+      BL.forEach(function (b, bi) {
         if (b.space) { y += 260; return; }
+        if (b.grp && b.grp !== curGrp) {
+          /* keep the whole group together: measure it, and start a new page if it would be split */
+          var gh = 0, j = bi;
+          for (; j < BL.length && BL[j].grp === b.grp; j++) gh += split(BL[j]).length * LH + (j + 1 < BL.length && BL[j + 1].grp === b.grp ? (BL[j].gap != null ? BL[j].gap : 8) : 0);
+          if (y + gh > H - M && y > M) newPage();
+        }
+        curGrp = b.grp || null;
         doc.setFont(F, b.bold ? "bold" : "normal");
-        var x = MX, width = CW;
-        if (b.num || b.indent) { x = MX + NUMW; width = CW - NUMW; }
-        if (b.sig) { x = MX + CW * 0.42; width = CW * 0.58; }
-        if (b.keep && y + b.keep > H - M) newPage();
-        var lines = doc.splitTextToSize(b.text.replace(/\s+/g, " "), width);
+        var g = geo(b), x = g.x, width = g.w;
+        var lines = split(b);
+        doc.setFont(F, b.bold ? "bold" : "normal");
         lines.forEach(function (ln, i) {
           if (y + LH > H - M) newPage();
           if (i === 0 && b.num) { doc.setFont(F, b.bold ? "bold" : "normal"); doc.text(b.num, MX, y + FS); }
@@ -285,12 +300,14 @@
     load("/assets/js/vendor/jszip.min.js").then(function () {
       var body = "";
       var run = function (t, b, u) { return '<w:r><w:rPr>' + (b ? "<w:b/>" : "") + (u ? '<w:u w:val="single"/>' : "") + '</w:rPr><w:t xml:space="preserve">' + x(t) + "</w:t></w:r>"; };
-      K.blocks(data()).forEach(function (b) {
+      var DB = K.blocks(data());
+      DB.forEach(function (b, bi) {
+        var keep = b.grp ? "<w:keepLines/>" + (bi + 1 < DB.length && DB[bi + 1].grp === b.grp ? "<w:keepNext/>" : "") : "";
         if (b.space) { body += '<w:p><w:pPr><w:spacing w:before="0" w:after="5200"/></w:pPr></w:p>'; return; }
         var jc = b.align === "center" ? "center" : b.align === "right" ? "right" : b.align === "justify" ? "both" : "left";
         var after = Math.round((b.gap != null ? b.gap : 8) * 20);
         var ind = b.num ? '<w:ind w:left="567" w:hanging="567"/>' : b.indent ? '<w:ind w:left="567"/>' : b.sig ? '<w:ind w:left="' + Math.round((11906 - 2 * K.wMx) * 0.42) + '"/>' : "";
-        body += '<w:p><w:pPr><w:jc w:val="' + jc + '"/><w:spacing w:after="' + after + '" w:line="' + K.wLine + '" w:lineRule="auto"/>' + ind + "</w:pPr>" +
+        body += '<w:p><w:pPr>' + keep + '<w:jc w:val="' + jc + '"/><w:spacing w:after="' + after + '" w:line="' + K.wLine + '" w:lineRule="auto"/>' + ind + "</w:pPr>" +
           (b.num ? run(b.num, b.bold) + "<w:r><w:tab/></w:r>" : "") + run(b.text, b.bold, b.u) + "</w:p>";
       });
       var NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
