@@ -4,6 +4,8 @@
   var form = document.getElementById("deedForm");
   if (!form) return;
   var $ = function (id) { return document.getElementById(id); };
+  /* jsPDF measures with kerning but draws without it; measure without kerning so words never touch */
+  var NK = { kerning: {} };
   var preview = $("deedPreview");
 
   /* ---------- helpers ---------- */
@@ -304,12 +306,13 @@
     var y = M, page = 1;
     function gapOf(b) { return (b.gap != null ? b.gap : 8) * sc; }
     function newPage() { doc.addPage(); page++; y = M; }
+    function tw(w) { return doc.getStringUnitWidth(w, NK) * doc.internal.getFontSize() / doc.internal.scaleFactor; }
     function line(words, x, width, justify, bold) {
       doc.setFont(F, bold ? "bold" : "normal");
       if (!justify || words.length < 2) { doc.text(words.join(" "), x, y); return; }
-      var wsum = 0; words.forEach(function (w) { wsum += doc.getTextWidth(w); });
+      var wsum = 0; words.forEach(function (w) { wsum += tw(w); });
       var gap = (width - wsum) / (words.length - 1), cx = x;
-      words.forEach(function (w) { doc.text(w, cx, y); cx += doc.getTextWidth(w) + gap; });
+      words.forEach(function (w) { doc.text(w, cx, y); cx += tw(w) + gap; });
     }
     doc.setFontSize(FS);
     function geo(b) {
@@ -317,7 +320,7 @@
       if (b.num || b.indent) return { x: MX + NUMW, w: CW - NUMW };
       return { x: MX, w: CW };
     }
-    function split(b) { doc.setFont(F, b.bold ? "bold" : "normal"); return doc.splitTextToSize(b.text.replace(/\s+/g, " "), geo(b).w); }
+    function split(b) { doc.setFont(F, b.bold ? "bold" : "normal"); return doc.splitTextToSize(b.text.replace(/\s+/g, " "), geo(b).w, NK); }
     var curGrp = null;
     BL.forEach(function (b, bi) {
       if (b.space) { y += 260; return; }
@@ -338,8 +341,8 @@
         else if (b.align === "right") { doc.setFont(F, b.bold ? "bold" : "normal"); doc.text(ln, MX + CW, y, { align: "right" }); }
         else line(ln.split(" "), x, width, b.align === "justify" && i < lines.length - 1, b.bold);
         if (b.u) {
-          var tw = doc.getTextWidth(ln), sx = b.align === "center" ? W / 2 - tw / 2 : x;
-          doc.setLineWidth(0.6); doc.line(sx, y + 1.5, sx + tw, y + 1.5);
+          var uw = tw(ln), sx = b.align === "center" ? W / 2 - uw / 2 : x;
+          doc.setLineWidth(0.6); doc.line(sx, y + 1.5, sx + uw, y + 1.5);
         }
         y = yy + LH;
       });

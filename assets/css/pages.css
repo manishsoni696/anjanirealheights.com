@@ -334,3 +334,13 @@ table.rates mark { background: #ffe58a; padding: 0 1px; }
 .faq-item[open] summary { color: var(--primary); }
 .faq-item p { margin: 0; padding: 0 18px 18px; color: var(--text-light); line-height: 1.65; }
 @media (max-width: 600px) { .faq-item summary { padding: 14px 44px 14px 14px; font-size: .97rem; } .faq-item p { padding: 0 14px 14px; } }
+/* ===== Document generator: switcher, page breaks, two-column blocks ===== */
+.doc-switch { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 16px; }
+.doc-switch span { font-size: 13.5px; font-weight: 700; color: var(--text-light); margin-right: 4px; }
+.doc-switch a { border: 1px solid var(--border); background: #fff; border-radius: 999px; padding: 9px 16px; font-size: 14px; font-weight: 600; color: var(--dark); min-height: 44px; display: inline-flex; align-items: center; }
+.doc-switch a:hover { border-color: var(--primary); color: var(--primary); }
+.doc-switch a[aria-current="page"] { background: var(--primary); border-color: var(--primary); color: #fff; }
+.dp-brk { margin: 26px -72px; border-top: 2px dashed #c5ccd6; text-align: center; font-family: Inter, sans-serif; font-size: 11px; color: #8a94a3; line-height: 0; }
+.dp-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 26px; }
+.dp-cols p { margin: 0; }
+@media (max-width: 600px) { .dp-brk { margin: 22px -18px; } }
