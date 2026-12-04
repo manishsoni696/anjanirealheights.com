@@ -82,7 +82,7 @@
           <div class="df"><label for="f2RelName">Father’s / husband’s name</label><input id="f2RelName" type="text" placeholder="Father’s or husband’s full name" autocomplete="off"></div>
           <div class="df"><label for="f2Gender">Gender (for stamp duty)</label><select id="f2Gender"><option value="male">Male</option><option value="female">Female</option></select></div>
         </div></div>
-        <div class="dgrid"><div class="df df-full"><label for="fAddr">Address (R/O)</label><input id="fAddr" type="text" placeholder="House no., street / sector, city" autocomplete="off"></div><div class="df"><label for="fPhone">Mobile no. (for forwarding letter)</label><input id="fPhone" type="tel" inputmode="tel" placeholder="10-digit mobile number" autocomplete="off"></div></div>
+        <div class="dgrid"><div class="df df-full"><label for="fAddr">Address (R/O)</label><input id="fAddr" type="text" placeholder="House no., street / sector, city" autocomplete="off"></div><div class="df"><label for="fPhone">Mobile no. (for forwarding letter)</label><input id="fPhone" type="tel" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="10-digit mobile number" autocomplete="off"></div></div>
         <p class="duty-note">Stamp duty: male 7%, female 5%, joint (male + female) 6%.</p>
       </fieldset>
 
@@ -176,6 +176,6 @@
 <a class="waFloat" href="https://wa.me/919306766244" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">💬</a>
 <script src="/assets/js/common.js?v=1" defer></script>
 
-<script src="/assets/js/deed.js?v=8" defer></script>
+<script src="/assets/js/deed.js?v=9" defer></script>
 </body>
 </html>

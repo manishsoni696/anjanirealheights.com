@@ -199,6 +199,8 @@
     });
     preview.innerHTML = h;
   }
+  /* mobile: digits only, max 10 */
+  $("fPhone").addEventListener("input", function () { var v = this.value.replace(/\D/g, "").slice(0, 10); if (v !== this.value) this.value = v; });
   form.addEventListener("input", render);
   form.addEventListener("change", render);
   $("fTotal").addEventListener("blur", function () { var a = amount(); if (a) this.value = inr(a); });
@@ -213,6 +215,8 @@
       if (!String($(x[0]).value).trim()) miss.push(x[1]);
     });
     if (miss.length) { alertBox("Please fill: " + miss.join(", ")); return false; }
+    var ph = String($("fPhone").value).trim();
+    if (ph && !/^\d{10}$/.test(ph)) { alertBox("Mobile number must be exactly 10 digits."); return false; }
     alertBox(""); return true;
   }
   function alertBox(t) { var a = $("deedMsg"); a.textContent = t; a.hidden = !t; }
