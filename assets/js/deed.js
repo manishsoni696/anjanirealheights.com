@@ -175,7 +175,7 @@
   }
   var KIND = {
     deed: { blocks: function (d) { return blocks(d); }, base: "Conveyance-Deed", pdfFont: "helvetica", fs: 10.5, lh: 1.45, mx: 72, pageNo: true, wFont: "Verdana", wSz: 20, wMx: 1440, wLine: 300 },
-    letter: { blocks: function (d) { return letterBlocks(d); }, base: "Forwarding-Letter", pdfFont: "times", fs: 13, lh: 1.35, mx: 90, pageNo: false, wFont: "Times New Roman", wSz: 26, wMx: 1800, wLine: 276 }
+    letter: { onePage: true, blocks: function (d) { return letterBlocks(d); }, base: "Forwarding-Letter", pdfFont: "times", fs: 13, lh: 1.35, mx: 90, pageNo: false, wFont: "Times New Roman", wSz: 26, wMx: 1800, wLine: 276 }
   };
   var view = "letter";
 
@@ -234,59 +234,70 @@
   function busy(btn, on) { btn.disabled = on; btn.classList.toggle("is-busy", on); }
 
   /* ---------- PDF (A4, 1 inch margins) ---------- */
+  /* lays the blocks out on A4 with jsPDF; sc scales font size and spacing. Returns { doc, pages } */
+  function layout(K, BL, sc) {
+    var doc = new window.jspdf.jsPDF({ unit: "pt", format: "a4" });
+    var W = 595.28, H = 841.89, M = 72, MX = K.mx, CW = W - 2 * MX, FS = K.fs * sc, LH = FS * K.lh, NUMW = 30, F = K.pdfFont;
+    var y = M, page = 1;
+    function gapOf(b) { return (b.gap != null ? b.gap : 8) * sc; }
+    function newPage() { doc.addPage(); page++; y = M; }
+    function line(words, x, width, justify, bold) {
+      doc.setFont(F, bold ? "bold" : "normal");
+      if (!justify || words.length < 2) { doc.text(words.join(" "), x, y); return; }
+      var wsum = 0; words.forEach(function (w) { wsum += doc.getTextWidth(w); });
+      var gap = (width - wsum) / (words.length - 1), cx = x;
+      words.forEach(function (w) { doc.text(w, cx, y); cx += doc.getTextWidth(w) + gap; });
+    }
+    doc.setFontSize(FS);
+    function geo(b) {
+      if (b.sig) return { x: MX + CW * 0.42, w: CW * 0.58 };
+      if (b.num || b.indent) return { x: MX + NUMW, w: CW - NUMW };
+      return { x: MX, w: CW };
+    }
+    function split(b) { doc.setFont(F, b.bold ? "bold" : "normal"); return doc.splitTextToSize(b.text.replace(/\s+/g, " "), geo(b).w); }
+    var curGrp = null;
+    BL.forEach(function (b, bi) {
+      if (b.space) { y += 260; return; }
+      if (b.grp && b.grp !== curGrp) {
+        /* keep the whole group together: measure it, and start a new page if it would be split */
+        var gh = 0;
+        for (var j = bi; j < BL.length && BL[j].grp === b.grp; j++) gh += split(BL[j]).length * LH + (j + 1 < BL.length && BL[j + 1].grp === b.grp ? gapOf(BL[j]) : 0);
+        if (y + gh > H - M && y > M) newPage();
+      }
+      curGrp = b.grp || null;
+      var g = geo(b), x = g.x, width = g.w;
+      var lines = split(b);
+      lines.forEach(function (ln, i) {
+        if (y + LH > H - M) newPage();
+        if (i === 0 && b.num) { doc.setFont(F, b.bold ? "bold" : "normal"); doc.text(b.num, MX, y + FS); }
+        var yy = y; y += FS;
+        if (b.align === "center") { doc.setFont(F, b.bold ? "bold" : "normal"); doc.text(ln, W / 2, y, { align: "center" }); }
+        else if (b.align === "right") { doc.setFont(F, b.bold ? "bold" : "normal"); doc.text(ln, MX + CW, y, { align: "right" }); }
+        else line(ln.split(" "), x, width, b.align === "justify" && i < lines.length - 1, b.bold);
+        if (b.u) {
+          var tw = doc.getTextWidth(ln), sx = b.align === "center" ? W / 2 - tw / 2 : x;
+          doc.setLineWidth(0.6); doc.line(sx, y + 1.5, sx + tw, y + 1.5);
+        }
+        y = yy + LH;
+      });
+      y += gapOf(b);
+    });
+    return { doc: doc, pages: page };
+  }
+  /* largest scale (1 down to 0.6) at which a one-page document still fits on one page */
+  function fitScale(K, BL) {
+    if (!K.onePage) return 1;
+    for (var sc = 1; sc > 0.6; sc = Math.round((sc - 0.04) * 100) / 100) if (layout(K, BL, sc).pages === 1) return sc;
+    return 0.6;
+  }
   function makePdf(kind, btn) {
     if (!valid()) return;
     var K = KIND[kind]; busy(btn, true);
     load("/assets/js/vendor/jspdf.umd.min.js").then(function () {
-      var doc = new window.jspdf.jsPDF({ unit: "pt", format: "a4" });
-      var W = 595.28, H = 841.89, M = 72, MX = K.mx, CW = W - 2 * MX, FS = K.fs, LH = FS * K.lh, NUMW = 30, F = K.pdfFont;
-      var y = M, page = 1;
-      function newPage() { doc.addPage(); page++; y = M; }
-      function line(words, x, width, justify, bold) {
-        doc.setFont(F, bold ? "bold" : "normal");
-        if (!justify || words.length < 2) { doc.text(words.join(" "), x, y); return; }
-        var wsum = 0; words.forEach(function (w) { wsum += doc.getTextWidth(w); });
-        var gap = (width - wsum) / (words.length - 1), cx = x;
-        words.forEach(function (w) { doc.text(w, cx, y); cx += doc.getTextWidth(w) + gap; });
-      }
-      doc.setFontSize(FS);
-      function geo(b) {
-        if (b.sig) return { x: MX + CW * 0.42, w: CW * 0.58 };
-        if (b.num || b.indent) return { x: MX + NUMW, w: CW - NUMW };
-        return { x: MX, w: CW };
-      }
-      function split(b) { doc.setFont(F, b.bold ? "bold" : "normal"); return doc.splitTextToSize(b.text.replace(/\s+/g, " "), geo(b).w); }
-      var BL = K.blocks(data()), curGrp = null;
-      BL.forEach(function (b, bi) {
-        if (b.space) { y += 260; return; }
-        if (b.grp && b.grp !== curGrp) {
-          /* keep the whole group together: measure it, and start a new page if it would be split */
-          var gh = 0, j = bi;
-          for (; j < BL.length && BL[j].grp === b.grp; j++) gh += split(BL[j]).length * LH + (j + 1 < BL.length && BL[j + 1].grp === b.grp ? (BL[j].gap != null ? BL[j].gap : 8) : 0);
-          if (y + gh > H - M && y > M) newPage();
-        }
-        curGrp = b.grp || null;
-        doc.setFont(F, b.bold ? "bold" : "normal");
-        var g = geo(b), x = g.x, width = g.w;
-        var lines = split(b);
-        doc.setFont(F, b.bold ? "bold" : "normal");
-        lines.forEach(function (ln, i) {
-          if (y + LH > H - M) newPage();
-          if (i === 0 && b.num) { doc.setFont(F, b.bold ? "bold" : "normal"); doc.text(b.num, MX, y + FS); }
-          var yy = y; y += FS;
-          if (b.align === "center") { doc.setFont(F, b.bold ? "bold" : "normal"); doc.text(ln, W / 2, y, { align: "center" }); }
-          else if (b.align === "right") { doc.setFont(F, b.bold ? "bold" : "normal"); doc.text(ln, MX + CW, y, { align: "right" }); }
-          else line(ln.split(" "), x, width, b.align === "justify" && i < lines.length - 1, b.bold);
-          if (b.u) {
-            var tw = doc.getTextWidth(ln), sx = b.align === "center" ? W / 2 - tw / 2 : x;
-            doc.setLineWidth(0.6); doc.line(sx, y + 1.5, sx + tw, y + 1.5);
-          }
-          y = yy + LH;
-        });
-        y += (b.gap != null ? b.gap : 8);
-      });
-      var n = K.pageNo ? doc.getNumberOfPages() : 0;
-      for (var i = 1; i <= n; i++) { doc.setPage(i); doc.setFont(F, "normal"); doc.setFontSize(9.5); doc.text("~ " + i + " ~", W / 2, H - 40, { align: "center" }); }
+      var BL = K.blocks(data());
+      var doc = layout(K, BL, fitScale(K, BL)).doc;
+      var W = 595.28, H = 841.89, n = K.pageNo ? doc.getNumberOfPages() : 0;
+      for (var i = 1; i <= n; i++) { doc.setPage(i); doc.setFont(K.pdfFont, "normal"); doc.setFontSize(9.5); doc.text("~ " + i + " ~", W / 2, H - 40, { align: "center" }); }
       save(doc.output("blob"), fileBase(kind) + ".pdf");
     }).catch(function () { alertBox("Could not create the PDF. Please check your internet connection and try again."); })
       .then(function () { busy(btn, false); });
@@ -297,15 +308,17 @@
   function makeDocx(kind, btn) {
     if (!valid()) return;
     var K = KIND[kind]; busy(btn, true);
-    load("/assets/js/vendor/jszip.min.js").then(function () {
-      var body = "";
+    var sc = 1;
+    (K.onePage ? load("/assets/js/vendor/jspdf.umd.min.js").then(function () { sc = fitScale(K, K.blocks(data())) * 0.96; }) : Promise.resolve())
+      .then(function () { return load("/assets/js/vendor/jszip.min.js"); }).then(function () {
+      var body = "", SZ = Math.round(K.wSz * sc);
       var run = function (t, b, u) { return '<w:r><w:rPr>' + (b ? "<w:b/>" : "") + (u ? '<w:u w:val="single"/>' : "") + '</w:rPr><w:t xml:space="preserve">' + x(t) + "</w:t></w:r>"; };
       var DB = K.blocks(data());
       DB.forEach(function (b, bi) {
         var keep = b.grp ? "<w:keepLines/>" + (bi + 1 < DB.length && DB[bi + 1].grp === b.grp ? "<w:keepNext/>" : "") : "";
         if (b.space) { body += '<w:p><w:pPr><w:spacing w:before="0" w:after="5200"/></w:pPr></w:p>'; return; }
         var jc = b.align === "center" ? "center" : b.align === "right" ? "right" : b.align === "justify" ? "both" : "left";
-        var after = Math.round((b.gap != null ? b.gap : 8) * 20);
+        var after = Math.round((b.gap != null ? b.gap : 8) * 20 * sc);
         var ind = b.num ? '<w:ind w:left="567" w:hanging="567"/>' : b.indent ? '<w:ind w:left="567"/>' : b.sig ? '<w:ind w:left="' + Math.round((11906 - 2 * K.wMx) * 0.42) + '"/>' : "";
         body += '<w:p><w:pPr>' + keep + '<w:jc w:val="' + jc + '"/><w:spacing w:after="' + after + '" w:line="' + K.wLine + '" w:lineRule="auto"/>' + ind + "</w:pPr>" +
           (b.num ? run(b.num, b.bold) + "<w:r><w:tab/></w:r>" : "") + run(b.text, b.bold, b.u) + "</w:p>";
@@ -314,7 +327,7 @@
       var docXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ' + NS + "><w:body>" + body +
         '<w:sectPr>' + (K.pageNo ? '<w:footerReference w:type="default" r:id="rIdF"/>' : '') + '<w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="' + K.wMx + '" w:bottom="1440" w:left="' + K.wMx + '" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr></w:body></w:document>';
       var footer = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr ' + NS + '><w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:t xml:space="preserve">~ </w:t></w:r><w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>1</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r><w:r><w:t xml:space="preserve"> ~</w:t></w:r></w:p></w:ftr>';
-      var styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles ' + NS + '><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="' + K.wFont + '" w:hAnsi="' + K.wFont + '" w:cs="' + K.wFont + '"/><w:sz w:val="' + K.wSz + '"/><w:szCs w:val="' + K.wSz + '"/><w:lang w:val="en-IN"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="160"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style></w:styles>';
+      var styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles ' + NS + '><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="' + K.wFont + '" w:hAnsi="' + K.wFont + '" w:cs="' + K.wFont + '"/><w:sz w:val="' + SZ + '"/><w:szCs w:val="' + SZ + '"/><w:lang w:val="en-IN"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="160"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style></w:styles>';
       var z = new window.JSZip();
       z.file("[Content_Types].xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/></Types>');
       z.file("_rels/.rels", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
