@@ -50,7 +50,7 @@
   function load(year) {
     if (cache[year]) return Promise.resolve(cache[year]);
     meta.textContent = "Loading…";
-    return fetch("/assets/collector-rates/" + year + ".json").then(function (r) { return r.json(); }).then(function (d) {
+    return fetch("/assets/collector-rates/" + year + ".json?v=" + (year === "2026-27" ? "2" : "1")).then(function (r) { return r.json(); }).then(function (d) {
       d.tables.forEach(function (t) {
         var g = "";
         t.rows.forEach(function (r) { if (!Array.isArray(r)) { g = r.g; return; } var txt = addAlias(r.join(" ") + " " + g); r._k = norm(txt); r._s = skel(txt); });
