@@ -92,3 +92,7 @@
 .b-lang a[lang="hi"] { font-family: "Noto Sans Devanagari", Inter, system-ui, sans-serif; }
 .b-langs { margin: 0 0 10px; padding-bottom: 10px; border-bottom: 1px solid var(--border); font-size: 14px; color: var(--text-light); }
 .b-langs a { font-weight: 700; color: var(--primary); }
+/* WhatsApp channel */
+.b-follow { margin-top: 14px; }
+.b-cta .btn-follow { background: transparent; color: #fff; border: 1.5px solid rgba(255,255,255,.7); }
+.b-cta .btn-follow:hover { background: rgba(255,255,255,.14); }
