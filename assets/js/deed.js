@@ -78,7 +78,7 @@
       addr: blank($("fAddr").value, 30), phone: String($("fPhone").value || "").trim(),
       office: up($("fOffice").value) || "HISAR",
       plotNo: blank($("fPlot").value, 8), sector: blank($("fSector").value, 6),
-      space: $("fSpace").checked,
+      space: $("fSpace").checked || !!ESTAMP,
       auction: saleType() === "auction",
       memoNo: up($("fMemoNo").value), memoDate: up($("fMemoDate").value)
     };
@@ -246,7 +246,7 @@
     var h = "";
     preview.className = view === "letter" ? "is-letter" : "";
     KIND[view].blocks(d).forEach(function (b) {
-      if (b.space) { h += '<div class="dp-space">Space left for e-stamp paper details</div>'; return; }
+      if (b.space) { h += ESTAMP ? '<div class="dp-space is-stamp">E-stamp will be placed here in the PDF<br><small>' + esc(ESTAMP.name) + '</small></div>' : '<div class="dp-space">Space left for e-stamp paper details</div>'; return; }
       var cls = "dp-p" + (b.bold ? " b" : "") + (b.u ? " u" : "") + (b.align ? " a-" + b.align : "") + (b.num ? " has-num" : "") + (b.indent ? " ind" : "") + (b.sig ? " sig" : "");
       h += '<p class="' + cls + '"' + (b.gap != null ? ' style="margin-bottom:' + (b.gap * 0.9) + 'px"' : "") + ">" +
         (b.num ? '<span class="n">' + esc(b.num) + "</span>" : "") + esc(b.text) + "</p>";
@@ -292,9 +292,74 @@
   }
   function busy(btn, on) { btn.disabled = on; btn.classList.toggle("is-busy", on); }
 
+  /* ---------- e-stamp: attached by the user, kept only in this browser tab (never uploaded) ---------- */
+  var ESTAMP = null;   /* { kind: "pdf"|"jpg"|"png", bytes, w, h, name } */
+  var ST_TOP = 30, ST_MAXW = 595.28 - 60, ST_MAXH = 460;
+  function stampBox() {
+    if (!ESTAMP) return null;
+    var s = Math.min(ST_MAXW / ESTAMP.w, ST_MAXH / ESTAMP.h);
+    return { w: ESTAMP.w * s, h: ESTAMP.h * s };
+  }
+  function cleanPdf(buf) {
+    /* e-stamp downloads from egrashry.nic.in often have web-page text stuck after the end of the PDF */
+    var u = new Uint8Array(buf), i = u.length - 5;
+    for (; i >= 0; i--) if (u[i] === 37 && u[i + 1] === 37 && u[i + 2] === 69 && u[i + 3] === 79 && u[i + 4] === 70) break; /* %%EOF */
+    return i > 0 ? u.slice(0, i + 5) : u;
+  }
+  function stampInfo(t, ok) {
+    $("stampInfo").textContent = t; $("stampInfo").className = "stamp-info" + (ok ? " ok" : t ? " err" : "");
+    $("stampRm").hidden = !ESTAMP;
+  }
+  function clearStamp() { ESTAMP = null; $("fStamp").value = ""; stampInfo(""); render(); }
+  $("stampRm").addEventListener("click", clearStamp);
+  $("fStamp").addEventListener("change", function () {
+    var f = this.files && this.files[0];
+    if (!f) return;
+    ESTAMP = null; stampInfo("Reading e-stamp…");
+    var isPdf = /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name), isPng = /png$/i.test(f.type) || /\.png$/i.test(f.name);
+    f.arrayBuffer().then(function (buf) {
+      if (!isPdf) {
+        return new Promise(function (res, rej) {
+          var url = URL.createObjectURL(f), im = new Image();
+          im.onload = function () { URL.revokeObjectURL(url); res({ kind: isPng ? "png" : "jpg", bytes: new Uint8Array(buf), w: im.naturalWidth, h: im.naturalHeight }); };
+          im.onerror = function () { URL.revokeObjectURL(url); rej(); };
+          im.src = url;
+        });
+      }
+      return load("/assets/js/vendor/pdf-lib.min.js").then(function () {
+        var bytes = cleanPdf(buf);
+        return window.PDFLib.PDFDocument.load(bytes, { ignoreEncryption: true }).then(function (pd) {
+          var sz = pd.getPage(0).getSize();
+          return { kind: "pdf", bytes: bytes, w: sz.width, h: sz.height };
+        });
+      });
+    }).then(function (st) {
+      st.name = f.name; ESTAMP = st; $("fSpace").checked = true;
+      stampInfo("✓ E-stamp attached: " + f.name, true); render();
+    }).catch(function () {
+      ESTAMP = null; $("fStamp").value = "";
+      stampInfo("This file could not be read. Please attach the e-stamp PDF as downloaded, or a clear JPG/PNG photo.");
+    });
+  });
+  /* puts the e-stamp into the blank space at the top of page 1 of the finished deed PDF */
+  function addStamp(pdfBytes) {
+    return load("/assets/js/vendor/pdf-lib.min.js").then(function () {
+      var L = window.PDFLib;
+      return L.PDFDocument.load(pdfBytes).then(function (doc) {
+        var page = doc.getPage(0), H = page.getHeight(), W = page.getWidth(), box = stampBox();
+        var x = (W - box.w) / 2, y = H - ST_TOP - box.h;
+        var put = ESTAMP.kind === "pdf"
+          ? doc.embedPdf(ESTAMP.bytes, [0]).then(function (a) { page.drawPage(a[0], { x: x, y: y, width: box.w, height: box.h }); })
+          : (ESTAMP.kind === "png" ? doc.embedPng(ESTAMP.bytes) : doc.embedJpg(ESTAMP.bytes)).then(function (img) { page.drawImage(img, { x: x, y: y, width: box.w, height: box.h }); });
+        return put.then(function () { return doc.save(); });
+      });
+    });
+  }
+
   /* ---------- PDF (A4, 1 inch margins) ---------- */
   /* lays the blocks out on A4 with jsPDF; sc scales font size and spacing. Returns { doc, pages } */
   function layout(K, BL, sc) {
+    var kindDeed = K === KIND.deed;
     var doc = new window.jspdf.jsPDF({ unit: "pt", format: "a4" });
     var W = 595.28, H = 841.89, M = 72, MX = K.mx, CW = W - 2 * MX, FS = K.fs * sc, LH = FS * K.lh, NUMW = 30, F = K.pdfFont;
     var y = M, page = 1;
@@ -317,7 +382,7 @@
     function split(b) { doc.setFont(F, b.bold ? "bold" : "normal"); return doc.splitTextToSize(b.text.replace(/\s+/g, " "), geo(b).w, NK); }
     var curGrp = null;
     BL.forEach(function (b, bi) {
-      if (b.space) { y += 260; return; }
+      if (b.space) { var sb = kindDeed && stampBox(); y = sb ? Math.max(M, ST_TOP + sb.h + 16) : y + 260; return; }
       if (b.grp && b.grp !== curGrp) {
         /* keep the whole group together: measure it, and start a new page if it would be split */
         var gh = 0;
@@ -358,6 +423,7 @@
       var doc = layout(K, BL, fitScale(K, BL)).doc;
       var W = 595.28, H = 841.89, n = K.pageNo ? doc.getNumberOfPages() : 0;
       for (var i = 1; i <= n; i++) { doc.setPage(i); doc.setFont(K.pdfFont, "normal"); doc.setFontSize(9.5); doc.text("~ " + i + " ~", W / 2, H - 40, { align: "center" }); }
+      if (kind === "deed" && ESTAMP) return addStamp(doc.output("arraybuffer")).then(function (out) { save(new Blob([out], { type: "application/pdf" }), fileBase(kind) + ".pdf"); });
       save(doc.output("blob"), fileBase(kind) + ".pdf");
     }).catch(function () { alertBox("Could not create the PDF. Please check your internet connection and try again."); })
       .then(function () { busy(btn, false); });
@@ -412,6 +478,6 @@
   });
 
   $("btnReset").addEventListener("click", function () {
-    setTimeout(function () { people.reset(); $("fYear").value = String(new Date().getFullYear()); $("fOffice").value = "Hisar"; render(); alertBox(""); }, 0);
+    setTimeout(function () { ESTAMP = null; stampInfo(""); people.reset(); $("fYear").value = String(new Date().getFullYear()); $("fOffice").value = "Hisar"; render(); alertBox(""); }, 0);
   });
 })();

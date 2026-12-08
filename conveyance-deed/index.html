@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css?v=11">
-<link rel="stylesheet" href="/assets/css/pages.css?v=11">
+<link rel="stylesheet" href="/assets/css/pages.css?v=12">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "HSVP Conveyance Deed Generator", "url": "https://anjanirealheights.com/conveyance-deed/", "publisher": {"@type": "RealEstateAgent", "name": "Anjani Real Heights", "url": "https://anjanirealheights.com"}}</script>
 </head>
 <body class="inner" id="top">
@@ -90,6 +90,13 @@
         <fieldset class="dset"><legend>Witness 2</legend><div class="dgrid"><div class="df"><label for="w2Name">Name</label><input id="w2Name" type="text" placeholder="Witness full name" autocomplete="off" ></div><div class="df"><label for="w2Rel">Relation</label><select id="w2Rel"><option value="S/O">S/O</option><option value="W/O">W/O</option><option value="D/O">D/O</option></select></div><div class="df"><label for="w2Father">Father’s / husband’s name</label><input id="w2Father" type="text" placeholder="Father’s or husband’s full name" autocomplete="off" ></div><div class="df df-full"><label for="w2Addr">Address</label><input id="w2Addr" type="text" placeholder="House no., street / sector, city, PIN" autocomplete="off" ></div></div></fieldset>
 
         <label class="dcheck"><input type="checkbox" id="fSpace" checked> Leave blank space at the top of page 1 (for e-stamp details)</label>
+        <div class="estamp-up">
+          <p class="estamp-h">E-stamp <small>(optional)</small></p>
+          <p class="estamp-note">Attach the e-stamp you downloaded (PDF, or a clear JPG/PNG photo). It is placed in the blank space on page 1 of the deed PDF, so you get one complete file to print.</p>
+          <div class="estamp-row"><label for="fStamp" class="btn-sm btn-ghost estamp-btn"><i class="ico" aria-hidden="true"><svg><use href="/assets/icons.svg#i-download"/></svg></i> Choose e-stamp file</label><input id="fStamp" type="file" accept="application/pdf,.pdf,image/jpeg,image/png" class="estamp-file"><button type="button" class="estamp-rm" id="stampRm" hidden>Remove</button></div>
+          <p class="stamp-info" id="stampInfo" aria-live="polite"></p>
+          <p class="estamp-privacy">The e-stamp file is used only inside your browser to make the PDF. It is never uploaded or saved on our server. It is added to the PDF only, not to the Word file.</p>
+        </div>
       </form>
 
       <aside class="deed-side">
@@ -166,7 +173,7 @@
 <script src="/assets/js/common.js?v=1" defer></script>
 
 <script src="/assets/js/people.js?v=1" defer></script>
-<script src="/assets/js/deed.js?v=12" defer></script>
+<script src="/assets/js/deed.js?v=13" defer></script>
 <script src="/assets/js/navmenu.js?v=1" defer></script>
 </body>
 </html>

@@ -378,3 +378,20 @@ table.rates mark { background: #ffe58a; padding: 0 1px; }
 }
 /* document forms: show typed text in capitals, exactly as it will print (placeholders stay normal) */
 .deed-form input[type="text"]:not(:placeholder-shown) { text-transform: uppercase; }
+/* ===== E-stamp attach (conveyance deed) ===== */
+.estamp-up { margin-top: 14px; border: 1px dashed var(--border); border-radius: 12px; padding: 12px 14px; background: #fafcfe; }
+.estamp-h { font-weight: 700; color: var(--dark); margin: 0 0 4px; font-size: 14.5px; }
+.estamp-h small { font-weight: 500; color: var(--text-light); }
+.estamp-note, .estamp-privacy { font-size: 13px; color: var(--text-light); margin: 0 0 10px; line-height: 1.5; }
+.estamp-privacy { margin: 8px 0 0; font-size: 12.5px; }
+.estamp-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.estamp-btn { cursor: pointer; }
+.estamp-file { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+.estamp-file:focus-visible + .estamp-rm, .estamp-btn:focus-within { outline: 2px solid var(--primary); }
+.estamp-rm { border: 0; background: none; color: #c0392b; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; padding: 6px; }
+.estamp-rm[hidden] { display: none; }
+.stamp-info { margin: 8px 0 0; font-size: 13px; }
+.stamp-info:empty { display: none; }
+.stamp-info.ok { color: #1a7f37; font-weight: 600; }
+.stamp-info.err { color: #c0392b; }
+.dp-space.is-stamp { height: 430px; border-color: #1a7f37; color: #1a7f37; background: #f2faf3; text-align: center; flex-direction: column; }
