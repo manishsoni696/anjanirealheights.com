@@ -395,3 +395,6 @@ table.rates mark { background: #ffe58a; padding: 0 1px; }
 .stamp-info.ok { color: #1a7f37; font-weight: 600; }
 .stamp-info.err { color: #c0392b; }
 .dp-space.is-stamp { height: 430px; border-color: #1a7f37; color: #1a7f37; background: #f2faf3; text-align: center; flex-direction: column; }
+/* header with Blog link: keep the brand name on one line, drop nav icons on mid-size screens */
+.brand__name { white-space: nowrap; }
+@media (min-width: 1101px) and (max-width: 1500px) { .nav { gap: 20px; } .nav a i, .nav-dd__btn i { display: none; } }
