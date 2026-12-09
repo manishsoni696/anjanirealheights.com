@@ -433,3 +433,7 @@ table.rates mark { background: #ffe58a; padding: 0 1px; }
 .me-alt a { color: var(--primary); font-weight: 600; }
 @media (max-width: 900px) { .map-enquiry { grid-template-columns: 1fr; } }
 @media (max-width: 480px) { .me-row { grid-template-columns: 1fr; } .map-enquiry { padding: 18px; } }
+/* Blog dropdown: Local News shown separately below the main project */
+.nav .nav-dd__menu a.nav-dd__sep { border-top: 1px solid var(--border); margin-top: 4px; }
+.nav-dd__btn.is-current { color: var(--primary); }
+.nav-dd__menu { min-width: 230px; }
