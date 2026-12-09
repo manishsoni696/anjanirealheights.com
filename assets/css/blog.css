@@ -96,3 +96,30 @@
 .b-follow { margin-top: 14px; }
 .b-cta .btn-follow { background: transparent; color: #fff; border: 1.5px solid rgba(255,255,255,.7); }
 .b-cta .btn-follow:hover { background: rgba(255,255,255,.14); }
+/* Blog page: Local News section */
+.b-topic + .b-topic { margin-top: 44px; }
+.b-topic__more { font-weight: 700; color: var(--primary); white-space: nowrap; }
+.b-news-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.b-ncard { display: grid; grid-template-columns: 132px 1fr; gap: 14px; background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 12px; transition: box-shadow .2s, border-color .2s; }
+.b-ncard:hover { border-color: #b9d3ea; box-shadow: 0 6px 18px rgba(0,60,110,.08); }
+.b-ncard img { width: 132px; height: 165px; object-fit: cover; object-position: top; border-radius: 10px; display: block; }
+.b-ncard__badge { display: inline-block; background: #D65C1E; color: #fff; font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 12px; }
+.b-ncard small { color: var(--text-light); margin-left: 6px; font-size: 12.5px; }
+.b-ncard h3 { font-size: 16.5px; line-height: 1.4; margin: 6px 0 4px; }
+.b-ncard h3 a { color: var(--dark); text-decoration: none; }
+.b-ncard h3 a:hover { color: var(--primary); }
+.b-ncard p { font-size: 14px; color: var(--text-light); margin: 0 0 6px; }
+.b-ncard__links { font-size: 13.5px; font-weight: 700; }
+.b-ncard__links a { color: var(--primary); }
+.b-ncard__links a[lang="hi"] { font-family: "Noto Sans Devanagari", Inter, system-ui, sans-serif; }
+@media (max-width: 900px) { .b-news-grid { grid-template-columns: 1fr; } }
+@media (max-width: 420px) { .b-ncard { grid-template-columns: 100px 1fr; } .b-ncard img { width: 100px; height: 125px; } }
+/* Blog section bar (top of every blog / news page) */
+.b-subnav { background: #fff; border-bottom: 1px solid var(--border); }
+.b-subnav .container { display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-top: 8px; padding-bottom: 8px; }
+.b-subnav .container::-webkit-scrollbar { display: none; }
+.b-subnav__h { font-size: 13px; font-weight: 700; color: var(--text-light); margin-right: 4px; white-space: nowrap; }
+.b-subnav a { white-space: nowrap; padding: 7px 14px; border-radius: 999px; font-size: 14px; font-weight: 700; color: var(--dark); text-decoration: none; border: 1px solid var(--border); background: #f7f9fb; }
+.b-subnav a:hover { border-color: var(--primary); color: var(--primary); }
+.b-subnav a[aria-current] { background: var(--primary); border-color: var(--primary); color: #fff; }
+html[lang="hi"] .b-subnav { font-family: "Noto Sans Devanagari", Inter, system-ui, sans-serif; }
