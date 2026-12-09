@@ -30,6 +30,7 @@ Sector 14, Sector 14 Part-2, Sector 33, Sector 1-4, Sector 9-11, Sector 13, PLA,
 ## Blog
 - [ARH News & Insights](https://anjanirealheights.com/blog/): fact-checked news and guides on Hisar property and development, with sources
 - [IMC Hisar guide](https://anjanirealheights.com/blog/imc-hisar/): Integrated Manufacturing Cluster Hisar — area, cost, master plan, EPC tender, land, environment clearance and latest status
+- [Hisar Airport guide](https://anjanirealheights.com/en/blog/hisar-airport/) (Hindi: https://anjanirealheights.com/blog/hisar-airport/): Maharaja Agrasen Airport — flights, new terminal, IFR/ILS, timeline since 1965 and the IMC Hisar link
 
 ## Local News
 - [Local News – Hisar & Haryana](https://anjanirealheights.com/en/news/) (Hindi: https://anjanirealheights.com/news/): short property news posts with verification status
