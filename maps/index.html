@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css?v=11">
-<link rel="stylesheet" href="/assets/css/pages.css?v=13">
+<link rel="stylesheet" href="/assets/css/pages.css?v=14">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Hisar Sector & Colony Maps", "url": "https://anjanirealheights.com/maps/", "publisher": {"@type": "RealEstateAgent", "name": "Anjani Real Heights", "url": "https://anjanirealheights.com"}}</script>
 </head>
 <body class="inner" id="top">
@@ -58,6 +58,7 @@
     <div class="hero-actions">
       <a class="btn-sm btn-light" href="https://files.anjanirealheights.com/ARH-Hisar-Maps-2026.pdf" target="_blank" rel="noopener"><i class="ico" aria-hidden="true"><svg><use href="/assets/icons.svg#i-book"/></svg></i> Full Map Book (PDF)</a>
       <a class="btn-sm btn-outline" href="https://wa.me/919306766244?text=Hi%20Anjani%20Real%20Heights%2C%20I%20need%20help%20with%20a%20property%20in%20Hisar." target="_blank" rel="noopener"><i class="ico" aria-hidden="true"><svg><use href="/assets/icons.svg#i-whatsapp"/></svg></i> Ask on WhatsApp</a>
+      <a class="btn-sm btn-light" href="#enquiry" id="meJump"><i class="ico" aria-hidden="true"><svg><use href="/assets/icons.svg#i-phone"/></svg></i> Request a call back</a>
     </div>
   </div>
 </section>
@@ -286,6 +287,48 @@
       </a>
     </div>
     <p class="empty-note" id="mapEmpty" hidden>No map found. <a href="https://wa.me/919306766244?text=Hi%2C%20I%20need%20the%20map%20of%20" target="_blank" rel="noopener">Ask us on WhatsApp</a> and we will share it.</p>
+    <!-- ===== MAP ENQUIRY ===== -->
+    <section class="map-enquiry" id="enquiry" aria-labelledby="mapEnqTitle">
+      <div class="map-enquiry__text">
+        <span class="map-enquiry__kicker">Anjani Real Heights • Sector 14, Hisar • Since 1989</span>
+        <h2 id="mapEnqTitle">Found your sector? Ask us what's available there.</h2>
+        <p>A map shows the layout. We can tell you which plots and houses are actually for sale, today's going rates, and what an HSVP transfer will need. Leave your number and we'll call you back.</p>
+      </div>
+      <form id="mapEnquiryForm" class="map-enquiry__form" novalidate>
+        <div class="me-toggle" role="radiogroup" aria-label="I want to">
+          <label><input type="radio" name="leadType" value="buy" checked> <span>Buy</span></label>
+          <label><input type="radio" name="leadType" value="sell"> <span>Sell</span></label>
+        </div>
+        <div class="me-row">
+          <label class="me-field"><span>Your name *</span>
+            <input type="text" name="name" id="meName" autocomplete="name" maxlength="80" required></label>
+          <label class="me-field"><span>Mobile number *</span>
+            <input type="tel" name="phone" id="mePhone" inputmode="numeric" autocomplete="tel-national" maxlength="16" placeholder="10-digit mobile" required></label>
+        </div>
+        <div class="me-row">
+          <label class="me-field"><span>Sector / area</span>
+            <input type="text" name="area" id="meArea" list="meAreas" maxlength="120" placeholder="e.g. Sector 14"></label>
+          <label class="me-field"><span>Property type *</span>
+            <select name="propertyType" id="meType" required>
+              <option value="">Select</option>
+              <option>Residential plot</option>
+              <option>House / Kothi</option>
+              <option>Shop / SCO / Commercial</option>
+              <option>Industrial plot</option>
+              <option>Agricultural land</option>
+              <option>Other</option>
+            </select></label>
+        </div>
+        <label class="me-field"><span>Anything else? (optional)</span>
+          <input type="text" name="message" maxlength="300" placeholder="Size, budget, corner / park facing…"></label>
+        <input type="text" name="website" class="me-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <datalist id="meAreas"></datalist>
+        <button type="submit" class="btn-sm btn-blue me-submit">Request a call back</button>
+        <p class="me-status" id="meStatus" role="status" aria-live="polite"></p>
+        <p class="me-alt">Prefer WhatsApp? <a href="https://wa.me/919306766244?text=Hi%20Anjani%20Real%20Heights%2C%20I%20saw%20the%20Hisar%20maps%20on%20your%20website%20and%20have%20a%20property%20enquiry." target="_blank" rel="noopener">Chat on 93067 66244</a></p>
+      </form>
+    </section>
+    <!-- ===== /MAP ENQUIRY ===== -->
     <div class="book-banner">
       <div>
         <h2>Complete Hisar Map Book 2026 (PDF)</h2>
@@ -339,6 +382,7 @@
 <a class="waFloat" href="https://wa.me/919306766244" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">💬</a>
 <script src="/assets/js/common.js?v=1" defer></script>
 <script src="/assets/js/maps.js?v=1" defer></script>
+<script src="/assets/js/map-enquiry.js?v=1" defer></script>
 <script src="/assets/js/navmenu.js?v=1" defer></script>
 </body>
 </html>
