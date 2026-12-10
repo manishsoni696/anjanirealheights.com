@@ -33,7 +33,7 @@ window.ARHPeople = function (o) {
       rm.setAttribute("aria-label", "Remove " + o.label.toLowerCase() + " " + (i + 1));
       if (o.addr) {   /* first person's address is the main address field; others choose "same" or "different" */
         var w = d.querySelector("[data-addrwrap]"), m = d.querySelector('[data-f="addrMode"]'), bx = d.querySelector("[data-addrbox]");
-        w.hidden = i === 0; if (i === 0) m.value = "same"; bx.hidden = i === 0 || m.value !== "diff";
+        w.hidden = i === 0; bx.hidden = i === 0 || m.value !== "diff";   /* Owner 1 always uses the main address */
       }
     });
     btn.hidden = r.length >= max;

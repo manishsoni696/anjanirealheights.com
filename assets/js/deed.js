@@ -45,7 +45,20 @@
   var ready = false;
   /* Owner 1's address + mobile live inside the Owner 1 card (kept by reference, so they survive add / remove / reset) */
   var EXTRA = $("owner1Extra");
-  function placeExtra() { var f = $("ownerList").querySelector("[data-row]"); if (f && EXTRA.parentNode !== f) f.appendChild(EXTRA); }
+  var placed = false;
+  function placeExtra() {
+    var f = $("ownerList").querySelector("[data-row]");
+    if (!f || EXTRA.parentNode === f) return;
+    if (placed) {
+      /* the old Owner 1 was removed: the next owner becomes Owner 1, so take over his own address (if he had a
+         different one) and clear the old owner's mobile number */
+      var m = f.querySelector('[data-f="addrMode"]'), a = f.querySelector('[data-f="addr"]');
+      if (m && m.value === "diff" && a && a.value.trim()) EXTRA.querySelector("#fAddr").value = a.value;
+      if (m) m.value = "same"; if (a) a.value = "";
+      EXTRA.querySelector("#fPhone").value = "";
+    }
+    f.appendChild(EXTRA); placed = true;
+  }
   var people = window.ARHPeople({ box: "ownerList", addBtn: "addOwner", prefix: "o", label: "Owner", gender: true, addr: true, onChange: function () { placeExtra(); if (ready) render(); } });
   placeExtra();
   function rate() {
