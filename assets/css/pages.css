@@ -433,3 +433,22 @@ table.rates mark { background: #ffe58a; padding: 0 1px; }
 .me-alt a { color: var(--primary); font-weight: 600; }
 @media (max-width: 900px) { .map-enquiry { grid-template-columns: 1fr; } }
 @media (max-width: 480px) { .me-row { grid-template-columns: 1fr; } .map-enquiry { padding: 18px; } }
+/* map pages: about / collector rate / FAQ panels */
+.map-about { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; margin-top: 20px; }
+.map-about .map-faq { grid-column: 1 / -1; }
+.map-facts { list-style: none; margin: 0; padding: 0; font-size: 14.5px; color: var(--text-light); }
+.map-facts li { padding: 6px 0; border-bottom: 1px dashed var(--border); }
+.map-facts li:last-child { border-bottom: 0; }
+.map-facts b { color: var(--dark); }
+.map-rt { overflow-x: auto; }
+.map-rt table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 380px; }
+.map-rt th, .map-rt td { border: 1px solid #dbe3ec; padding: 7px 9px; text-align: left; vertical-align: top; }
+.map-rt th { background: var(--primary); color: #fff; font-weight: 600; }
+.map-rt td small { color: var(--text-light); }
+.map-note { font-size: 12.5px !important; margin-top: 8px; }
+.map-note a, .map-links a { color: var(--primary); font-weight: 600; }
+.map-faq h3 { font-size: 15.5px; color: var(--dark); margin: 12px 0 4px; }
+.map-faq h3:first-of-type { margin-top: 4px; }
+.map-links { margin-top: 14px; font-size: 14px !important; line-height: 1.9; }
+.map-about > .panel { min-width: 0; }
+@media (max-width: 900px) { .map-about { grid-template-columns: minmax(0, 1fr); } }
