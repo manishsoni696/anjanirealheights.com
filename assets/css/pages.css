@@ -454,3 +454,4 @@ table.rates mark { background: #ffe58a; padding: 0 1px; }
 @media (max-width: 900px) { .map-about { grid-template-columns: minmax(0, 1fr); } }
 /* owner rows: hidden address fields must stay hidden */
 .owner [hidden] { display: none !important; }
+.owner .owner1-extra { margin-top: 12px; }

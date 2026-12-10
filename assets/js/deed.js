@@ -43,7 +43,11 @@
   }
   function saleType() { var r = form.querySelector('input[name="saleType"]:checked'); return r ? r.value : "allot"; }
   var ready = false;
-  var people = window.ARHPeople({ box: "ownerList", addBtn: "addOwner", prefix: "o", label: "Owner", gender: true, addr: true, onChange: function () { if (ready) render(); } });
+  /* Owner 1's address + mobile live inside the Owner 1 card (kept by reference, so they survive add / remove / reset) */
+  var EXTRA = $("owner1Extra");
+  function placeExtra() { var f = $("ownerList").querySelector("[data-row]"); if (f && EXTRA.parentNode !== f) f.appendChild(EXTRA); }
+  var people = window.ARHPeople({ box: "ownerList", addBtn: "addOwner", prefix: "o", label: "Owner", gender: true, addr: true, onChange: function () { placeExtra(); if (ready) render(); } });
+  placeExtra();
   function rate() {
     var g = people.list().map(function (p) { return p.gender; });
     if (g.every(function (x) { return x === "female"; })) return 5;   /* all female 5% */
