@@ -13,7 +13,14 @@ window.ARHPeople = function (o) {
       '<div class="df"><label for="' + k + 'Rel">Relation</label><select id="' + k + 'Rel" data-f="rel">' + REL + "</select></div>" +
       '<div class="df"><label for="' + k + 'RelName">Father’s / husband’s name</label><input id="' + k + 'RelName" data-f="relName" type="text" placeholder="Father’s or husband’s full name" autocomplete="off"></div>' +
       (o.gender ? '<div class="df"><label for="' + k + 'Gender">Gender (for stamp duty)</label><select id="' + k + 'Gender" data-f="gender">' + GEN + "</select></div>" : "") +
+      (o.addr ? '<div class="df" data-addrwrap><label for="' + k + 'AddrMode">Address (R/O)</label><select id="' + k + 'AddrMode" data-f="addrMode">' +
+        '<option value="same">Same as ' + o.label + ' 1</option><option value="diff">Different address</option></select></div>' +
+        '<div class="df df-full" data-addrbox hidden><label for="' + k + 'Addr">Address of this ' + o.label.toLowerCase() + ' (R/O)</label><input id="' + k + 'Addr" data-f="addr" type="text" placeholder="House no., street / sector, city" autocomplete="off"></div>' : "") +
       "</div>";
+    if (o.addr) {
+      var mode = d.querySelector('[data-f="addrMode"]'), abox = d.querySelector("[data-addrbox]");
+      mode.addEventListener("change", function () { abox.hidden = mode.value !== "diff"; if (!abox.hidden) abox.querySelector("input").focus(); });
+    }
     d.querySelector(".owner-rm").addEventListener("click", function () { d.remove(); refresh(); });
     return d;
   }
@@ -24,6 +31,10 @@ window.ARHPeople = function (o) {
       d.querySelector(".owner-h span").textContent = o.label + " " + (i + 1);
       var rm = d.querySelector(".owner-rm"); rm.hidden = r.length === 1;
       rm.setAttribute("aria-label", "Remove " + o.label.toLowerCase() + " " + (i + 1));
+      if (o.addr) {   /* first person's address is the main address field; others choose "same" or "different" */
+        var w = d.querySelector("[data-addrwrap]"), m = d.querySelector('[data-f="addrMode"]'), bx = d.querySelector("[data-addrbox]");
+        w.hidden = i === 0; if (i === 0) m.value = "same"; bx.hidden = i === 0 || m.value !== "diff";
+      }
     });
     btn.hidden = r.length >= max;
     if (o.onChange) o.onChange();
@@ -35,7 +46,7 @@ window.ARHPeople = function (o) {
     list: function () {
       return rows().map(function (d) {
         var v = function (f) { var e = d.querySelector('[data-f="' + f + '"]'); return e ? e.value : ""; };
-        return { name: v("name"), rel: v("rel"), relName: v("relName"), gender: v("gender") || "male", input: d.querySelector('[data-f="name"]') };
+        return { name: v("name"), rel: v("rel"), relName: v("relName"), gender: v("gender") || "male", addrMode: v("addrMode") || "same", addr: v("addr"), input: d.querySelector('[data-f="name"]') };
       });
     },
     reset: function () { box.innerHTML = ""; add(); }

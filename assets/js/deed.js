@@ -43,7 +43,7 @@
   }
   function saleType() { var r = form.querySelector('input[name="saleType"]:checked'); return r ? r.value : "allot"; }
   var ready = false;
-  var people = window.ARHPeople({ box: "ownerList", addBtn: "addOwner", prefix: "o", label: "Owner", gender: true, onChange: function () { if (ready) render(); } });
+  var people = window.ARHPeople({ box: "ownerList", addBtn: "addOwner", prefix: "o", label: "Owner", gender: true, addr: true, onChange: function () { if (ready) render(); } });
   function rate() {
     var g = people.list().map(function (p) { return p.gender; });
     if (g.every(function (x) { return x === "female"; })) return 5;   /* all female 5% */
@@ -56,9 +56,18 @@
   /* ---------- read form ---------- */
   function data() {
     var total = amount(), r = rate();
-    var ps = people.list().map(function (p) { return { n: blank(p.name, 20), r: p.rel + " " + blank(p.relName, 16) }; });
+    var a1 = blank($("fAddr").value, 30);
+    var ps = people.list().map(function (p, i) {
+      return { n: blank(p.name, 20), r: p.rel + " " + blank(p.relName, 16), a: (i && p.addrMode === "diff") ? blank(p.addr, 30) : a1 };
+    });
     var joint = ps.length > 1;
-    var tr = ps.map(function (p) { return p.n + " " + p.r; }).join(" AND ") + (ps.length === 2 ? " BOTH" : ps.length > 2 ? " ALL" : "") + " R/O " + blank($("fAddr").value, 30) + ", HARYANA";
+    /* owners next to each other with the same address share one "R/O"; a different address gets its own */
+    var groups = [];
+    ps.forEach(function (p) { var g = groups[groups.length - 1]; if (g && g.a === p.a) g.ps.push(p); else groups.push({ a: p.a, ps: [p] }); });
+    groups.forEach(function (g) { g.ro = "R/O " + g.a + (/HARYANA$/.test(g.a) ? "" : ", HARYANA"); });
+    var tr = groups.map(function (g) {
+      return g.ps.map(function (p) { return p.n + " " + p.r; }).join(" AND ") + (g.ps.length === 2 ? " BOTH" : g.ps.length > 2 ? " ALL" : "") + " " + g.ro;
+    }).join(" AND ");
     var w = function (i) {
       return {
         line1: blank($("w" + i + "Name").value, 20) + " " + $("w" + i + "Rel").value + " SH " + blank($("w" + i + "Father").value, 16),
@@ -68,7 +77,7 @@
     var city = up($("fOffice").value) || "HISAR";
     return {
       total: total, rate: r, duty: total ? stampDuty(total, r) : 0,
-      tr: tr.replace(/, HARYANA, HARYANA$/, ", HARYANA"),
+      tr: tr, groups: groups,
       plot: "PLOT NO. – " + blank($("fPlot").value, 8) + ", SECTOR – " + blank($("fSector").value, 6) + ", " + city,
       area: up($("fArea").value) || "______",
       appDate: up($("fAppDate").value) || "_________",
@@ -206,10 +215,11 @@
   function letterBlocks(d) {
     var B = [], p = function (text, o) { o = o || {}; o.text = text; B.push(o); };
     var plot = "Plot No. – " + d.plotNo + ", Sector – " + d.sector + ", " + d.city;
-    var addr = "R/O " + d.addr + (/HARYANA$/.test(d.addr) ? "" : ", HARYANA");
     p("From:-", { gap: 10 });
-    d.ps.forEach(function (o, i) { if (i) p("AND", { gap: 2 }); p(o.n, { bold: true, gap: 2 }); p(o.r, { bold: true, gap: 2 }); });
-    p(addr, { gap: 22 });
+    d.groups.forEach(function (g, gi) {
+      g.ps.forEach(function (o, i) { if (i || gi) p("AND", { gap: 2 }); p(o.n, { bold: true, gap: 2 }); p(o.r, { bold: true, gap: 2 }); });
+      p(g.ro, { gap: gi === d.groups.length - 1 ? 22 : 6 });
+    });
     p("To", { gap: 2 });
     p("The Estate Officer,", { gap: 2 });
     p("Haryana Shehri Vikas Pradhikaran,", { gap: 2 });
@@ -222,8 +232,10 @@
     p("Stamp Duty – Rs. " + (d.duty ? inr(d.duty) : "________") + "/-", { gap: 22 });
     p("Thanking You.", { align: "center", gap: 10 });
     p("REGARDS", { align: "right", gap: 60, grp: "sg" });
-    d.ps.forEach(function (o) { p(o.n, { sig: true, bold: true, gap: 2, grp: "sg" }); p(o.r, { sig: true, bold: true, gap: 2, grp: "sg" }); });
-    p(addr, { sig: true, gap: 2, grp: "sg" });
+    d.groups.forEach(function (g, gi) {
+      g.ps.forEach(function (o) { p(o.n, { sig: true, bold: true, gap: 2, grp: "sg" }); p(o.r, { sig: true, bold: true, gap: 2, grp: "sg" }); });
+      p(g.ro, { sig: true, gap: gi === d.groups.length - 1 ? 2 : 8, grp: "sg" });
+    });
     if (d.phone) p("Mobile: " + d.phone, { sig: true, grp: "sg" });
     return B;
   }
@@ -264,7 +276,10 @@
 
   function valid() {
     var miss = [];
-    people.list().forEach(function (o, i) { if (!o.name.trim()) miss.push("Owner " + (i + 1) + " name"); });
+    people.list().forEach(function (o, i) {
+      if (!o.name.trim()) miss.push("Owner " + (i + 1) + " name");
+      if (i && o.addrMode === "diff" && !o.addr.trim()) miss.push("Owner " + (i + 1) + " address");
+    });
     var req = [["fTotal", "Total cost"], ["fPlot", "Plot no."], ["fSector", "Sector"]];
     req.forEach(function (x) {
       if (!String($(x[0]).value).trim()) miss.push(x[1]);

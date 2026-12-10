@@ -452,3 +452,5 @@ table.rates mark { background: #ffe58a; padding: 0 1px; }
 .map-links { margin-top: 14px; font-size: 14px !important; line-height: 1.9; }
 .map-about > .panel { min-width: 0; }
 @media (max-width: 900px) { .map-about { grid-template-columns: minmax(0, 1fr); } }
+/* owner rows: hidden address fields must stay hidden */
+.owner [hidden] { display: none !important; }
