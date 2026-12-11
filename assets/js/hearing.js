@@ -205,7 +205,7 @@
   function makePdf(btn) {
     if (!valid()) return;
     busy(btn, true);
-    load("/assets/js/vendor/jspdf.umd.min.js").then(function () {
+    load("/assets/js/vendor/jspdf-4.2.1.umd.min.js").then(function () {
       var E = engine(), doc = E.doc, W = E.W, H = E.H, M = E.M, MX = E.MX, CW = E.CW, F = E.F;
       var y = M, first = true;
       function newPage() { doc.addPage(); y = M; }
@@ -266,7 +266,7 @@
     if (!valid()) return;
     busy(btn, true);
     var scales = [];
-    load("/assets/js/vendor/jspdf.umd.min.js").then(function () {
+    load("/assets/js/vendor/jspdf-4.2.1.umd.min.js").then(function () {
       var E = engine(); scales = E.sections(blocks(data())).map(function (sec) { var r = E.fit(sec); return r.f === 1 && r.g === 1 ? r : { f: r.f * 0.96, g: r.g * 0.8 }; });
       return load("/assets/js/vendor/jszip.min.js");
     }).then(function () {

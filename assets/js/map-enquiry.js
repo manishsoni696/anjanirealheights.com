@@ -3,6 +3,33 @@
 (function () {
   var form = document.getElementById("mapEnquiryForm");
   if (!form) return;
+/* Cloudflare Turnstile: load the bot check only when the visitor starts filling the form */
+  (function () {
+    var done = false;
+    function load() {
+      if (done) return; done = true;
+      var s = document.createElement("script");
+      s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js"; s.async = true; s.defer = true;
+      document.head.appendChild(s);
+    }
+    window.arhTurnstileFor = function (form) {
+      ["focusin", "pointerdown", "touchstart"].forEach(function (ev) { form.addEventListener(ev, load, { once: true, passive: true }); });
+    };
+    /* wait (max ~6 s) for the token, then return it ("" if none) */
+    window.arhTurnstileToken = function (form) {
+      load();
+      return new Promise(function (res) {
+        var n = 0, t = setInterval(function () {
+          var el = form.querySelector('[name="cf-turnstile-response"]'), v = el ? el.value : "";
+          if (v || ++n > 30) { clearInterval(t); res(v); }
+        }, 200);
+      });
+    };
+    window.arhTurnstileReset = function (form) {
+      try { var w = form.querySelector(".cf-turnstile"); if (window.turnstile && w) window.turnstile.reset(w); } catch (e) {}
+    };
+  })();
+  window.arhTurnstileFor(form);
   var status = document.getElementById("meStatus");
   var loadedAt = Date.now();
 
@@ -88,15 +115,30 @@
       (val("message") ? "\nMessage: " + val("message") : "");
     var waUrl = "https://wa.me/919306766244?text=" + encodeURIComponent(waText);
 
-    fetch("/api/enquiry", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(lead)
+    var why = "";
+    window.arhTurnstileToken(form).then(function (tok) {
+      lead.turnstile = tok;
+      return fetch("/api/enquiry", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(lead)
+      });
     })
-      .then(function (r) { return r.ok; })
+      .then(function (r) {
+        if (r.ok) return true;
+        if (r.status === 400 || r.status === 429) return r.json().then(function (j) { why = j.error || ""; return r.status; }, function () { return r.status; });
+        return false;
+      })
       .catch(function () { return false; })
       .then(function (ok) {
         btn.disabled = false;
+        window.arhTurnstileReset(form);
+        if (ok === 429 || ok === 400) {   // server refused: no false "received", no WhatsApp pop-up
+          say(ok === 429 ? "We already have your enquiry from this number. For anything urgent, please call 93067 66244."
+            : why === "captcha" ? "The security check did not complete. Please tap the button again, or call 93067 66244."
+            : "Please check your name, mobile number and property type, then try again.", false);
+          return;
+        }
         if (ok) {
           say("Thank you, " + lead.name.split(" ")[0] + "! We have your enquiry and will call you soon.", true);
           form.reset();

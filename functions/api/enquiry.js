@@ -1,6 +1,6 @@
 /**
  * Cloudflare Pages Function  –  POST /api/enquiry
- * Anjani Real Heights website enquiry form (Buy / Sell)
+ * Anjani Real Heights website enquiry forms (homepage + Maps page)
  *
  * What it does:
  *   1. Checks the data (and blocks simple spam bots)
@@ -24,15 +24,38 @@ const esc = (s) =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 export async function onRequestPost({ request, env }) {
+  // JSON from our page script, or a normal POST when JavaScript did not load (no data ever goes in the URL)
+  const ct = request.headers.get("Content-Type") || "";
+  const isForm = !ct.includes("application/json");
   let body;
   try {
-    body = await request.json();
+    body = isForm ? Object.fromEntries((await request.formData()).entries()) : await request.json();
   } catch {
     return json({ ok: false, error: "Invalid request" }, 400);
   }
+  // Plain form posts get a thank-you / error page instead of JSON
+  const done = (ok, status) =>
+    isForm ? Response.redirect(new URL(ok ? "/thank-you/" : "/enquiry-not-sent/", request.url).toString(), 303)
+           : json(ok ? { ok: true } : { ok: false, error: status === 429 ? "Too many enquiries" : "Not accepted" }, status || (ok ? 200 : 400));
 
-  // Spam checks: hidden field filled, or form submitted in under 3 seconds
-  if (body.website || Number(body.elapsedMs) < 3000) return json({ ok: true });
+  // Spam checks: hidden field filled, or a script-sent form submitted in under 3 seconds.
+  // Nothing is saved, and the reply says so (no false "received").
+  if (body.website || (body.elapsedMs !== undefined && Number(body.elapsedMs) < 3000)) return done(false, 400);
+  // Cloudflare Turnstile (bot check) — only when the secret is set in Pages > Settings > Variables (TURNSTILE_SECRET)
+  if (env.TURNSTILE_SECRET) {
+    let human = false;
+    try {
+      const fd = new FormData();
+      fd.append("secret", env.TURNSTILE_SECRET);
+      fd.append("response", String(body["cf-turnstile-response"] || body.turnstile || ""));
+      const ipv = request.headers.get("CF-Connecting-IP"); if (ipv) fd.append("remoteip", ipv);
+      const v = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body: fd });
+      human = !!(await v.json()).success;
+    } catch (e) { console.log("turnstile verify error", e && e.message); }
+    if (!human) return isForm ? done(false, 400) : json({ ok: false, error: "captcha" }, 400);
+  }
+  if (!body.type && body.leadType) body.type = body.leadType;
+  if (isForm && body.source === "maps") body.message = (body.message ? body.message + "\n\n" : "") + "(Sent from the Maps page)";
 
   const lead = {
     type: body.type === "sell" ? "sell" : "buy",
@@ -48,7 +71,7 @@ export async function onRequestPost({ request, env }) {
   };
 
   if (lead.name.length < 2 || !/^[6-9]\d{9}$/.test(lead.phone) || !lead.propertyType) {
-    return json({ ok: false, error: "Please check name, phone and property type" }, 400);
+    return isForm ? done(false, 400) : json({ ok: false, error: "Please check name, phone and property type" }, 400);
   }
 
   const now = new Date();
@@ -56,6 +79,20 @@ export async function onRequestPost({ request, env }) {
   const ip = request.headers.get("CF-Connecting-IP") || "";
   let saved = false;
   let emailed = false;
+
+  // Rate limit (uses the leads table): max 3 enquiries per IP in 10 minutes, and 3 per mobile number in 24 hours
+  if (env.DB) {
+    try {
+      const since10 = new Date(now.getTime() - 10 * 60 * 1000).toISOString();
+      const since24 = new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString();
+      const r = await env.DB.prepare(
+        "SELECT (SELECT COUNT(*) FROM leads WHERE ip = ?1 AND created_at > ?2) AS byIp, (SELECT COUNT(*) FROM leads WHERE phone = ?3 AND created_at > ?4) AS byPhone"
+      ).bind(ip, since10, lead.phone, since24).first();
+      if (r && (r.byIp >= 3 || r.byPhone >= 3)) return done(false, 429);
+    } catch (e) {
+      console.log("rate-limit check skipped", e && e.message);   // table not created yet -> first lead
+    }
+  }
 
   // 1) Save to D1
   if (env.DB) {
@@ -128,6 +165,6 @@ export async function onRequestPost({ request, env }) {
     }
   }
 
-  if (!saved && !emailed) return json({ ok: false, error: "Not configured" }, 503);
-  return json({ ok: true, saved, emailed });
+  if (!saved && !emailed) return isForm ? done(false, 503) : json({ ok: false, error: "Not saved" }, 503);
+  return isForm ? done(true) : json({ ok: true, saved, emailed });
 }

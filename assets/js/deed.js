@@ -450,7 +450,7 @@
   function makePdf(kind, btn) {
     if (!valid()) return;
     var K = KIND[kind]; busy(btn, true);
-    load("/assets/js/vendor/jspdf.umd.min.js").then(function () {
+    load("/assets/js/vendor/jspdf-4.2.1.umd.min.js").then(function () {
       var BL = K.blocks(data());
       var doc = layout(K, BL, fitScale(K, BL)).doc;
       var W = 595.28, H = 841.89, n = K.pageNo ? doc.getNumberOfPages() : 0;
@@ -467,7 +467,7 @@
     if (!valid()) return;
     var K = KIND[kind]; busy(btn, true);
     var sc = 1;
-    (K.onePage ? load("/assets/js/vendor/jspdf.umd.min.js").then(function () { sc = fitScale(K, K.blocks(data())) * 0.96; }) : Promise.resolve())
+    (K.onePage ? load("/assets/js/vendor/jspdf-4.2.1.umd.min.js").then(function () { sc = fitScale(K, K.blocks(data())) * 0.96; }) : Promise.resolve())
       .then(function () { return load("/assets/js/vendor/jszip.min.js"); }).then(function () {
       var body = "", SZ = Math.round(K.wSz * sc);
       var run = function (t, b, u) { return '<w:r><w:rPr>' + (b ? "<w:b/>" : "") + (u ? '<w:u w:val="single"/>' : "") + '</w:rPr><w:t xml:space="preserve">' + x(t) + "</w:t></w:r>"; };

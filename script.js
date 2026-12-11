@@ -310,7 +310,35 @@ async function sendViaEmailJS(l) {
   });
 }
 
+/* Cloudflare Turnstile: load the bot check only when the visitor starts filling the form */
+(function () {
+  var done = false;
+  function load() {
+    if (done) return; done = true;
+    var s = document.createElement("script");
+    s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js"; s.async = true; s.defer = true;
+    document.head.appendChild(s);
+  }
+  window.arhTurnstileFor = function (form) {
+    ["focusin", "pointerdown", "touchstart"].forEach(function (ev) { form.addEventListener(ev, load, { once: true, passive: true }); });
+  };
+  /* wait (max ~6 s) for the token, then return it ("" if none) */
+  window.arhTurnstileToken = function (form) {
+    load();
+    return new Promise(function (res) {
+      var n = 0, t = setInterval(function () {
+        var el = form.querySelector('[name="cf-turnstile-response"]'), v = el ? el.value : "";
+        if (v || ++n > 30) { clearInterval(t); res(v); }
+      }, 200);
+    });
+  };
+  window.arhTurnstileReset = function (form) {
+    try { var w = form.querySelector(".cf-turnstile"); if (window.turnstile && w) window.turnstile.reset(w); } catch (e) {}
+  };
+})();
+
 if (enquiryForm) {
+  window.arhTurnstileFor(enquiryForm);
   // Change labels when switching Buy / Sell
   enquiryForm.querySelectorAll('input[name="leadType"]').forEach((r) =>
     r.addEventListener("change", () => {
@@ -343,7 +371,8 @@ if (enquiryForm) {
     btn.classList.add("loading");
     setStatus("Sending your enquiry…", true);
 
-    let sent = false;
+    l.turnstile = await window.arhTurnstileToken(enquiryForm);
+    let sent = false, refused = 0, why = "";
     try {
       const res = await fetch("/api/enquiry", {
         method: "POST",
@@ -351,7 +380,22 @@ if (enquiryForm) {
         body: JSON.stringify(l)
       });
       sent = res.ok;
+      if (res.status === 400 || res.status === 429) {   // server said no: don't pretend it was received
+        refused = res.status;
+        try { why = (await res.json()).error || ""; } catch (e) {}
+      }
     } catch (err) { sent = false; }
+    window.arhTurnstileReset(enquiryForm);
+
+    if (refused) {
+      btn.disabled = false;
+      btn.classList.remove("loading");
+      setStatus(refused === 429
+        ? "We already have your enquiry from this number. For anything urgent, please call 93067 66244."
+        : why === "captcha" ? "The security check did not complete. Please tap Send Enquiry again, or call 93067 66244."
+        : "Please check your name, mobile number and property type, then try again.", false);
+      return;
+    }
 
     if (!sent) {
       try { await sendViaEmailJS(l); sent = true; } catch (err) { sent = false; }

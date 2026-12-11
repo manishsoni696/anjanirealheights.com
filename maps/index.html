@@ -294,7 +294,8 @@
         <h2 id="mapEnqTitle">Found your sector? Ask us what's available there.</h2>
         <p>A map shows the layout. We can tell you which plots and houses are actually for sale, today's going rates, and what an HSVP transfer will need. Leave your number and we'll call you back.</p>
       </div>
-      <form id="mapEnquiryForm" class="map-enquiry__form" novalidate>
+      <form id="mapEnquiryForm" class="map-enquiry__form" method="post" action="/api/enquiry" novalidate>
+        <input type="hidden" name="source" value="maps">
         <div class="me-toggle" role="radiogroup" aria-label="I want to">
           <label><input type="radio" name="leadType" value="buy" checked> <span>Buy</span></label>
           <label><input type="radio" name="leadType" value="sell"> <span>Sell</span></label>
@@ -325,6 +326,8 @@
         <datalist id="meAreas"></datalist>
         <button type="submit" class="btn-sm btn-blue me-submit">Request a call back</button>
         <p class="me-status" id="meStatus" role="status" aria-live="polite"></p>
+        <div class="cf-turnstile" data-sitekey="0x4AAAAAAGqTIbYbFzGNz0bH" data-appearance="interaction-only" data-size="flexible"></div>
+        <p class="me-alt">Your details are used only to reply to your enquiry. See our <a href="/privacy-policy">Privacy Policy</a>.</p>
         <p class="me-alt">Prefer WhatsApp? <a href="https://wa.me/919306766244?text=Hi%20Anjani%20Real%20Heights%2C%20I%20saw%20the%20Hisar%20maps%20on%20your%20website%20and%20have%20a%20property%20enquiry." target="_blank" rel="noopener">Chat on 93067 66244</a></p>
       </form>
     </section>
@@ -382,7 +385,7 @@
 <a class="waFloat" href="https://wa.me/919306766244" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">💬</a>
 <script src="/assets/js/common.js?v=1" defer></script>
 <script src="/assets/js/maps.js?v=1" defer></script>
-<script src="/assets/js/map-enquiry.js?v=1" defer></script>
+<script src="/assets/js/map-enquiry.js?v=3" defer></script>
 <script src="/assets/js/navmenu.js?v=1" defer></script>
 </body>
 </html>

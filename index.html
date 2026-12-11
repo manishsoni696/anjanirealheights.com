@@ -487,7 +487,8 @@
           <p>Fill in a few details and we will call you back.</p>
         </div>
 
-        <form id="enquiryForm" class="enquiry-form" novalidate>
+        <form id="enquiryForm" class="enquiry-form" method="post" action="/api/enquiry" novalidate>
+          <input type="hidden" name="source" value="home">
           <div class="lead-toggle" role="radiogroup" aria-label="I want to">
             <label class="lead-toggle__opt">
               <input type="radio" name="leadType" value="buy" checked>
@@ -560,6 +561,8 @@
             <i class="ico" aria-hidden="true"><svg><use href="#i-paper-plane"/></svg></i> <span class="btn-label">Send Enquiry</span>
           </button>
 
+          <div class="cf-turnstile" data-sitekey="0x4AAAAAAGqTIbYbFzGNz0bH" data-appearance="interaction-only" data-size="flexible"></div>
+          <p class="form-privacy" style="font-size:13px;color:#666;margin:6px 0 0">Your details are used only to reply to your enquiry. See our <a href="/privacy-policy">Privacy Policy</a>.</p>
           <p class="form-alt">Prefer WhatsApp? <a href="https://wa.me/919306766244?text=Hi%20Anjani%20Real%20Heights%2C%20I%20have%20a%20property%20enquiry." target="_blank" rel="noopener">Chat on 93067 66244</a></p>
 
           <div id="formStatus" class="form-status" role="status" aria-live="polite"></div>
@@ -915,7 +918,7 @@
 <a class="waFloat" href="https://wa.me/919306766244" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">💬</a>
 
 
-<script src="script.js?v=1.6" defer></script>
+<script src="script.js?v=1.8" defer></script>
 
 <script src="/assets/js/navmenu.js?v=1" defer></script>
 </body>
