@@ -1,0 +1,4 @@
+# Internal files removed from the site. Cloudflare Pages keeps serving deleted
+# files for up to 7 days; a redirect runs first, so these links end in a 404.
+/docs/* /removed 302
+/.claude/* /removed 302
