@@ -407,7 +407,8 @@ a {
   margin-bottom: 10px;
 }
 
-.hero__image-overlay h3 {
+.hero__image-title {
+  display: block;
   font-size: 20px;
   margin-bottom: 5px;
   color: var(--white);
@@ -445,7 +446,8 @@ a {
   margin-bottom: 10px;
 }
 
-.stat-card h4 {
+.stat-num {
+  display: block;
   font-size: 24px;
   font-weight: 800;
   color: var(--white);
@@ -913,7 +915,7 @@ a {
   margin-top: 5px;
 }
 
-.consultation-feature h4 {
+.consultation-feature h3 {
   font-size: 18px;
   margin-bottom: 6px;
   color: var(--white);
@@ -2512,7 +2514,7 @@ i.ico svg {
     border-radius: 50%;
   }
   .header__cta .chip i.ico { font-size: 18px; }
-  .mobile-menu-toggle { order: 3; }
+  .mobile-menu-toggle { order: 3; min-width: 44px; min-height: 44px; margin-right: -8px; }
 }
 
 /* ===== Step 4: office photo slider ===== */
@@ -2523,15 +2525,18 @@ i.ico svg {
 }
 .office-slider .office-slide.is-active { opacity: 1; }
 .office-dots {
-  position: absolute; top: 14px; right: 14px; display: flex; gap: 6px; z-index: 2;
+  position: absolute; top: 2px; right: 6px; display: flex; z-index: 2;
 }
+/* the button is 32px so it is easy to tap; the small dot is drawn inside it */
 .office-dot {
-  width: 9px; height: 9px; border-radius: 50%; border: 0; padding: 0; cursor: pointer;
-  background: rgba(255,255,255,.55); transition: width .3s, background .3s;
+  width: 32px; height: 32px; border: 0; padding: 0; cursor: pointer; background: none;
+  display: flex; align-items: center; justify-content: center;
 }
-.office-dot.is-active { width: 24px; border-radius: 6px; background: var(--white); }
+.office-dot::before { content: ""; width: 10px; height: 10px; border-radius: 6px; background: rgba(255,255,255,.55); transition: background .3s; }
+.office-dot.is-active::before { width: 24px; background: var(--white); }
+.office-dot:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; border-radius: 8px; }
 a.hero__image-overlay { display: block; color: inherit; z-index: 1; }
-a.hero__image-overlay:hover h3 { text-decoration: underline; }
+a.hero__image-overlay:hover .hero__image-title { text-decoration: underline; }
 
 /* ===== Step 4: buy / sell enquiry form ===== */
 .lead-toggle {
@@ -2593,7 +2598,7 @@ a.hero__image-overlay:hover h3 { text-decoration: underline; }
   .form-wrapper { padding: 24px 18px; }
   .hero__stats { grid-template-columns: repeat(3, 1fr) !important; gap: 8px; }
   .hero__stats .stat-card { padding: 14px 6px; flex-direction: column; text-align: center; }
-  .hero__stats .stat-card h4 { font-size: 20px; }
+  .hero__stats .stat-num { font-size: 20px; }
   .hero__stats .stat-card p { font-size: 11px; }
   .hero__stats .stat-card i.ico { font-size: 20px; }
 }

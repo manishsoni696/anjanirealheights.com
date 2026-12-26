@@ -28,7 +28,7 @@
 <link rel="preload" href="/assets/fonts/inter-v21-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/poppins-v24-latin-800.woff2" as="font" type="font/woff2" crossorigin>
 
-<link rel="stylesheet" href="style.css?v=23" />
+<link rel="stylesheet" href="style.css?v=24" />
 <link rel="stylesheet" href="/assets/css/pages.css?v=18">
   <script type="application/ld+json">
 {
@@ -160,7 +160,7 @@
       </div>
     </a>
 
-    <button class="mobile-menu-toggle" aria-label="Toggle menu">
+    <button type="button" class="mobile-menu-toggle" aria-label="Toggle menu" aria-expanded="false">
       <i class="ico" aria-hidden="true"><svg><use href="#i-bars"/></svg></i>
     </button>
 
@@ -236,15 +236,15 @@
           <img class="office-slide is-active" src="assets/img/office-front.webp" alt="Anjani Real Heights office building, SSB 318-319, Pocket-A, Sector 14, Hisar" width="1000" height="948" fetchpriority="high" style="object-position:center 0%">
           <img class="office-slide" data-src="assets/img/office-main.webp" alt="Anjani Real Heights main office interior" width="1000" height="750" decoding="async">
           <img class="office-slide" data-src="assets/img/office-cabin.webp" alt="Anjani Real Heights meeting cabin" width="1000" height="750" decoding="async">
-          <div class="office-dots" role="tablist">
-            <button type="button" class="office-dot is-active" aria-label="Office front"></button>
+          <div class="office-dots" role="group" aria-label="Choose photo">
+            <button type="button" class="office-dot is-active" aria-label="Office front" aria-current="true"></button>
             <button type="button" class="office-dot" aria-label="Main office"></button>
             <button type="button" class="office-dot" aria-label="Meeting cabin"></button>
           </div>
         </div>
         <a class="hero__image-overlay" href="https://maps.app.goo.gl/Te12FfNkZ991FwXN7" target="_blank" rel="noopener">
           <i class="ico" aria-hidden="true"><svg><use href="#i-building"/></svg></i>
-          <h3>Visit Our Office</h3>
+          <strong class="hero__image-title">Visit Our Office</strong>
           <p>SSB 318-319, Pocket-A, Sector 14, Hisar &nbsp;·&nbsp; Get directions</p>
         </a>
       </div>
@@ -253,21 +253,21 @@
         <div class="stat-card">
           <i class="ico" aria-hidden="true"><svg><use href="#i-calendar-alt"/></svg></i>
           <div class="stat-content">
-            <h4>35+</h4>
+            <strong class="stat-num">35+</strong>
             <p>Years Experience</p>
           </div>
         </div>
         <div class="stat-card">
           <i class="ico" aria-hidden="true"><svg><use href="#i-handshake"/></svg></i>
           <div class="stat-content">
-            <h4>HPDWA</h4>
+            <strong class="stat-num">HPDWA</strong>
             <p>Association Member</p>
           </div>
         </div>
         <div class="stat-card">
           <i class="ico" aria-hidden="true"><svg><use href="#i-home"/></svg></i>
           <div class="stat-content">
-            <h4>HSVP</h4>
+            <strong class="stat-num">HSVP</strong>
             <p>Property Experts</p>
           </div>
         </div>
@@ -496,7 +496,7 @@
           <div class="consultation-feature">
             <i class="ico" aria-hidden="true"><svg><use href="#i-check-circle"/></svg></i>
             <div>
-              <h4>Free Property Consultation</h4>
+              <h3>Free Property Consultation</h3>
               <p>Expert guidance for plots, houses, and investment properties</p>
             </div>
           </div>
@@ -504,7 +504,7 @@
           <div class="consultation-feature">
             <i class="ico" aria-hidden="true"><svg><use href="#i-check-circle"/></svg></i>
             <div>
-              <h4>Quick Response</h4>
+              <h3>Quick Response</h3>
               <p>Reach us by call, WhatsApp or email and we will get back to you</p>
             </div>
           </div>
@@ -512,7 +512,7 @@
           <div class="consultation-feature">
             <i class="ico" aria-hidden="true"><svg><use href="#i-check-circle"/></svg></i>
             <div>
-              <h4>Deep Local Knowledge</h4>
+              <h3>Deep Local Knowledge</h3>
               <p>Decades of experience with HSVP sectors and colonies across Hisar</p>
             </div>
           </div>
@@ -974,7 +974,7 @@
 
 
 <script src="/assets/js/phone.js?v=2" defer></script>
-<script src="script.js?v=2.2" defer></script>
+<script src="script.js?v=2.3" defer></script>
 
 <script src="/assets/js/navmenu.js?v=1" defer></script>
 </body>

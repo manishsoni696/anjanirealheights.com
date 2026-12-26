@@ -133,7 +133,7 @@ function animateCounter(element, target, duration = 1000) {
   requestAnimationFrame(updateCounter);
 }
 
-const statCards = document.querySelectorAll(".stat-card h4");
+const statCards = document.querySelectorAll(".stat-num");
 const statsObserver = new IntersectionObserver(
   (entries) => {
     entries.forEach((entry) => {
@@ -170,6 +170,7 @@ if (waFloat) {
   const tooltip = document.createElement("span");
   tooltip.className = "wa-tooltip";
   tooltip.textContent = "Need help?";
+  tooltip.setAttribute("aria-hidden", "true");   // the link already has its own label
   waFloat.appendChild(tooltip);
 
   // Mobile: Show tooltip for 3 seconds on page load
@@ -231,9 +232,9 @@ if (waFloat) {
   function show(n) {
     const next = slides[(n + slides.length) % slides.length];
     if (!ready(next)) return;   // never show an empty slide
-    slides[i].classList.remove("is-active"); dots[i] && dots[i].classList.remove("is-active");
+    slides[i].classList.remove("is-active"); if (dots[i]) { dots[i].classList.remove("is-active"); dots[i].removeAttribute("aria-current"); }
     i = (n + slides.length) % slides.length;
-    slides[i].classList.add("is-active"); dots[i] && dots[i].classList.add("is-active");
+    slides[i].classList.add("is-active"); if (dots[i]) { dots[i].classList.add("is-active"); dots[i].setAttribute("aria-current", "true"); }
   }
   function start() { if (!reduce && !timer) timer = setInterval(() => show(i + 1), 4500); }
   function stop() { clearInterval(timer); timer = null; }
