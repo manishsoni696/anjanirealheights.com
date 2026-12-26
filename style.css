@@ -550,6 +550,17 @@ a {
   line-height: 1.6;
 }
 
+/* links from the sector cards to their map pages */
+.location-card { display: flex; flex-direction: column; }
+.location-links { margin-top: auto; padding-top: 18px; display: grid; gap: 8px; }
+.location-links a {
+  display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 10px;
+  border: 1px solid var(--border); border-radius: 10px; background: var(--light);
+  color: var(--primary); font-size: 14px; font-weight: 600; line-height: 1.3;
+}
+.location-links a:hover { border-color: var(--primary); background: var(--white); }
+.location-links a:focus-visible { outline-color: var(--primary); }
+
 /* ================== SERVICES SECTION ================== */
 .services-section {
   background: var(--white);
