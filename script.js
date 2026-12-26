@@ -256,7 +256,7 @@ if (waFloat) {
 /* ==================== ENQUIRY FORM (Buy / Sell) ====================
    1) Sends to our Cloudflare function  /api/enquiry  (saves lead + emails us)
    2) If that is not available, falls back to EmailJS
-   3) If that also fails, opens WhatsApp with the details filled in        */
+   3) If that also fails, shows a WhatsApp link with the details filled in        */
 const EMAILJS_CONFIG = {
   SERVICE_ID: "service_3bwp5a8",
   TEMPLATE_ID: "template_794vzd3",
@@ -539,8 +539,15 @@ if (enquiryForm) {
       enquiryForm.reset();
       enquiryForm.elements.leadType[0].dispatchEvent(new Event("change"));
     } else {
-      setStatus("Almost done! WhatsApp is opening with your details – just tap Send to complete your enquiry.", true);
-      window.open(waLink(l), "_blank", "noopener");
+      // A link to tap: browsers often block a window that opens by itself
+      setStatus("Sorry, your enquiry could not be sent. Please send it on WhatsApp – your details are already filled in.", false);
+      const a = document.createElement("a");
+      a.className = "form-status__wa";
+      a.href = waLink(l);
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.textContent = "Send on WhatsApp";
+      formStatus.appendChild(a);
     }
   });
 }
