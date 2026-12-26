@@ -1,0 +1,4 @@
+# Internal files: never publish these (everything in this repo goes live)
+.claude/
+.wrangler/
+docs/

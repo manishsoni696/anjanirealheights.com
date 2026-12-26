@@ -72,13 +72,26 @@
     x = y = 0; clamp(); apply();
   }
   function zoomAt(f, cx, cy) {
+    if (f > 1) loadHd();
     var ns = Math.min(maxS, Math.max(minS, s * f));
     x = cx - (cx - x) * (ns / s);
     y = cy - (cy - y) * (ns / s);
     s = ns; clamp(); apply();
   }
   function rel(e) { var r = box.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
-  function hideHint() { if (status) status.style.opacity = "0"; }
+  // The HD image is large (up to 3 MB), so it is fetched only when the visitor taps or zooms in.
+  var hdState = "";   // "" = preview only, then "loading", then "done"
+  function say(t) { if (status) { status.textContent = t; status.style.opacity = "1"; } }
+  function hideHint() { if (status && hdState === "done") status.style.opacity = "0"; }
+  function loadHd() {
+    if (hdState) return;
+    hdState = "loading"; say("Loading HD…");
+    var big = new Image();
+    big.decoding = "async";
+    big.onload = function () { hdState = "done"; img.src = hd; say("HD loaded"); setTimeout(hideHint, 2500); };
+    big.onerror = function () { hdState = ""; say("Tap to retry"); };
+    big.src = hd;
+  }
 
   box.addEventListener("wheel", function (e) {
     e.preventDefault(); hideHint();
@@ -111,6 +124,7 @@
     }
   });
   function up(e) {
+    if (e.type === "pointerup" && pointers.has(e.pointerId) && !moved) loadHd();
     pointers.delete(e.pointerId);
     if (pointers.size === 1) last = Array.from(pointers.values())[0];
     if (pointers.size === 0) { last = null; box.classList.remove("is-dragging"); }
@@ -133,22 +147,12 @@
   var fs = document.getElementById("zFull");
   if (fs) fs.onclick = function () {
     if (document.fullscreenElement) document.exitFullscreen();
-    else if (box.requestFullscreen) box.requestFullscreen();
+    else if (box.requestFullscreen) { loadHd(); box.requestFullscreen(); }
   };
   document.addEventListener("fullscreenchange", function () { setTimeout(fit, 60); });
   window.addEventListener("resize", fit);
 
   fit();
-
-  // load HD image after the preview is shown
-  var big = new Image();
-  big.decoding = "async";
-  big.onload = function () {
-    img.src = hd;
-    if (status) status.textContent = "HD loaded • pinch / scroll to zoom";
-    setTimeout(hideHint, 4000);
-  };
-  big.src = hd;
 
   // share + copy
   var share = document.getElementById("shareBtn");
