@@ -92,7 +92,7 @@ a {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 15px 0;
+  padding: 15px 20px;   /* same side spacing as .container */
   gap: 20px;
 }
 
@@ -1658,21 +1658,11 @@ a {
   box-shadow: 0 4px 16px rgba(37, 211, 102, 0.3);
   z-index: 999;
   transition: var(--transition);
-  animation: pulse 2s infinite;
 }
 
 .waFloat:hover {
   transform: scale(1.1);
   background: #20BA5A;
-}
-
-@keyframes pulse {
-  0%, 100% {
-    box-shadow: 0 0 0 0 rgba(37,211,102,0.7);
-  }
-  50% {
-    box-shadow: 0 0 0 15px rgba(37,211,102,0);
-  }
 }
 
 /* ================== RESPONSIVE ================== */
@@ -2394,28 +2384,6 @@ a {
   50% { transform: translateX(4px); }
 }
 
-/* Section label entrance animation */
-.section-label {
-  position: relative;
-  overflow: hidden;
-}
-
-.section-label::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
-  animation: labelShine 3s ease-in-out infinite;
-}
-
-@keyframes labelShine {
-  0%, 100% { left: -100%; }
-  50% { left: 100%; }
-}
-
 /* Smooth scroll indicator for carousels (mobile) */
 @media (max-width: 768px) {
   .scroll-hint {
@@ -2501,7 +2469,7 @@ i.ico svg {
 
 /* ===== Step 3: compact mobile header ===== */
 @media (max-width: 768px) {
-  .header__inner { padding: 10px 16px; gap: 10px; flex-wrap: nowrap; }
+  .header__inner { padding: 10px 20px; gap: 10px; flex-wrap: nowrap; }
   .brand { flex: 1 1 auto; min-width: 0; }
   .brand__logo { width: 84px; }
   .header__cta { flex-direction: row; width: auto; gap: 8px; order: 2; }
@@ -2616,6 +2584,17 @@ a.hero__image-overlay:hover .hero__image-title { text-decoration: underline; }
   .location-card p, .service-card p { grid-column: 1 / -1; margin-top: 10px; }
   .location-links { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; padding-top: 14px; }
   .location-links a { text-align: center; }
+}
+
+/* Hero on phones: Call and WhatsApp come right after the intro, on the first screen */
+@media (max-width: 768px) {
+  .hero { padding: 36px 0 60px; }
+  .hero__main { display: flex; flex-direction: column; align-items: flex-start; }
+  .hero__subtitle { margin-bottom: 22px; }
+  .hero__actions { order: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; margin-bottom: 26px; }
+  .hero__actions .btn { padding: 14px 10px; }
+  .hero__actions .btn--ghost { grid-column: 1 / -1; }
+  .hero__features { order: 2; width: 100%; margin-bottom: 0; }
 }
 
 /* Services & Why Us: 4 cards each */

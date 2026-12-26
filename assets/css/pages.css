@@ -66,6 +66,8 @@ body.inner { background: var(--light); }
 .map-card__no { font-size: 11.5px; font-weight: 700; color: var(--primary); letter-spacing: .4px; text-transform: uppercase; }
 .map-card__name { font-size: 15.5px; font-weight: 700; color: var(--dark); line-height: 1.35; }
 .map-card[hidden] { display: none; }
+/* cards below the screen are skipped until they come near, so their photos load later too */
+.map-grid .map-card:nth-child(n+5) { content-visibility: auto; contain-intrinsic-size: auto 280px; }
 .empty-note { text-align: center; padding: 30px 0; color: var(--text-light); }
 .empty-note a { color: var(--primary); font-weight: 600; }
 
@@ -126,6 +128,8 @@ body.inner { background: var(--light); }
 }
 .disclaimer i.ico { color: #c98a00; font-size: 18px; margin-top: 2px; flex-shrink: 0; }
 .disclaimer strong { color: #3f2f00; }
+.disclaimer a { color: #3f2f00; font-weight: 600; text-decoration: underline; }
+#full-disclaimer { scroll-margin-top: 110px; }
 .year-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 14px; }
 .year-tab {
   border: 1px solid var(--border); background: var(--white); padding: 10px 16px; border-radius: 10px;
@@ -188,8 +192,26 @@ table.rates mark { background: #ffe58a; padding: 0 1px; }
   .map-head h1 { font-size: 23px; }
   .map-actions .btn-sm span { display: none; }
   .viewer { height: 62vh; min-height: 320px; }
-  table.rates { font-size: 13px; }
-  table.rates th, table.rates td { padding: 8px 9px; }
+  /* collector rates: each row is a small card, with the area and the newest rate on top */
+  table.rates { font-size: 14px; }
+  table.rates, table.rates tbody { display: block; }
+  table.rates thead { display: none; }
+  table.rates tr { display: flex; flex-wrap: wrap; gap: 2px 0; padding: 12px 14px; border-top: 1px solid #e3e9f0; }
+  table.rates tr.grp { padding: 0; }
+  table.rates td { display: block; padding: 0; border: 0; order: 6; }
+  table.rates td:only-child { width: 100%; padding: 9px 14px; }
+  table.rates tr:hover td { background: none; }
+  table.rates tr.grp td, table.rates tr.grp:hover td { background: #eef4fa; }
+  table.rates .c-name { order: 1; width: 100%; font-weight: 700; color: var(--dark); }
+  table.rates .c-info { order: 2; color: var(--text-light); margin-right: 14px; }
+  table.rates .c-new, table.rates .c-old, table.rates .c-extra {
+    display: flex; align-items: baseline; justify-content: flex-end; gap: 0 5px; width: 100%; text-align: right;
+  }
+  table.rates td[data-label]::before { content: attr(data-label); flex: 1 1 0; min-width: 45%; white-space: normal; text-align: left; font-size: 13px; font-weight: 500; color: var(--text-light); }
+  table.rates td[data-unit]::after { content: attr(data-unit); white-space: nowrap; font-size: 13px; font-weight: 500; color: var(--text-light); }
+  table.rates .c-new { order: 3; margin-top: 4px; font-size: 16px; font-weight: 700; color: var(--primary); }
+  table.rates .c-old { order: 4; }
+  table.rates .c-sno, table.rates .c-unit, table.rates .c-empty, table.rates .c-dup { display: none; }
   .res-card { padding: 18px; }
 }
 @media (max-width: 380px) { .map-grid { grid-template-columns: 1fr; } }

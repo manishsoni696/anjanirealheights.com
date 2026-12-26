@@ -59,13 +59,38 @@
     });
   }
 
-  function cell(v) {
-    if (typeof v === "number") return '<td class="num">' + fmt.format(v) + "</td>";
-    return "<td>" + esc(v) + "</td>";
+  // What each column is. Phones show every row as a small card (see pages.css), so there the
+  // area name and the newest rate must come first; the wide table on desktop is not affected.
+  function columns(cols) {
+    var named = cols.indexOf("Segment") > -1;   // 2026-27: the sector / locality is in "Segment", not "Village"
+    return cols.map(function (c, i) {
+      var kind = "info";
+      if (/ – Unit$/.test(c)) kind = "unit";
+      else if (/^(Final Rate|Proposed Rate|2023-2024)/.test(c)) kind = "new";
+      else if (/^(Old Rate|Previous Rate|2022)/.test(c)) kind = "old";
+      else if (/^(S|Sr)\. ?No/.test(c)) kind = "sno";
+      else if (/^(Code|Change|.*Remarks)/.test(c)) kind = "extra";
+      else if (c === "Segment") kind = "name";
+      else if (!named) { kind = "name"; named = true; }
+      return { kind: kind, label: c.replace(" – Rate (Rs.)", ", Rs."), unit: / – Unit$/.test(cols[i + 1] || "") ? i + 1 : -1 };
+    });
+  }
+  function rowHtml(r, defs) {
+    var seen = {};
+    defs.forEach(function (d, i) { if (d.kind === "name") seen[r[i]] = 1; });
+    return "<tr>" + r.map(function (v, i) {
+      var d = defs[i], cls = "c-" + d.kind, attr = "";
+      if (typeof v === "number") cls += " num";
+      if (v === "" || v == null) cls += " c-empty";
+      if (d.kind === "info") { if (seen[v]) cls += " c-dup"; seen[v] = 1; }
+      if (d.kind === "new" || d.kind === "old" || d.kind === "extra") attr += ' data-label="' + esc(d.label) + '"';
+      if (d.unit > -1 && r[d.unit]) attr += ' data-unit="' + esc(r[d.unit]) + '"';
+      return '<td class="' + cls + '"' + attr + ">" + (typeof v === "number" ? fmt.format(v) : esc(v)) + "</td>";
+    }).join("") + "</tr>";
   }
 
   function render() {
-    var t = data.tables[sheet];
+    var t = data.tables[sheet], defs = columns(t.cols);
     var q = norm(input.value), words = q ? q.split(" ") : [];
     var swords = q ? skel(q).split(" ").filter(function (w) { return w.length >= 3 || /\d/.test(w); }) : [];
     thead.innerHTML = "<tr>" + t.cols.map(function (c) { return "<th>" + esc(c) + "</th>"; }).join("") + "</tr>";
@@ -79,7 +104,7 @@
         total++;
         if (n >= limit) continue;
         if (pendingGroup) { out.push('<tr class="grp"><td colspan="' + t.cols.length + '">' + esc(pendingGroup) + "</td></tr>"); pendingGroup = null; }
-        out.push("<tr>" + r.map(cell).join("") + "</tr>");
+        out.push(rowHtml(r, defs));
         n++;
       }
       return { out: out, total: total };
