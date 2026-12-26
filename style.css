@@ -2204,50 +2204,6 @@ a {
 /* ===== STEP C: Mobile Snap-Scroll Carousel ===== */
 
 @media (max-width: 768px) {
-  /* Location cards carousel */
-  .location-grid {
-    display: flex;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    -webkit-overflow-scrolling: touch;
-    gap: 20px;
-    padding: 10px 20px 20px;
-    margin: 0 -20px;
-    scrollbar-width: none;
-  }
-
-  .location-grid::-webkit-scrollbar {
-    display: none;
-  }
-
-  .location-card {
-    flex: 0 0 85vw;
-    max-width: 320px;
-    scroll-snap-align: start;
-  }
-
-  /* Services cards carousel */
-  .services-grid {
-    display: flex;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    -webkit-overflow-scrolling: touch;
-    gap: 20px;
-    padding: 10px 20px 20px;
-    margin: 0 -20px;
-    scrollbar-width: none;
-  }
-
-  .services-grid::-webkit-scrollbar {
-    display: none;
-  }
-
-  .service-card {
-    flex: 0 0 85vw;
-    max-width: 340px;
-    scroll-snap-align: start;
-  }
-
   /* News cards carousel */
   .news-grid {
     display: flex;
@@ -2292,35 +2248,11 @@ a {
     scroll-snap-align: start;
   }
 
-  /* Edge fade hints for carousels */
   .hsvp-section .container,
   .services-section .container,
   .news-section .container,
   .maps-section .container {
     position: relative;
-  }
-
-  .hsvp-section .container::after,
-  .services-section .container::after,
-  .news-section .container::after,
-  .maps-section .container::after {
-    content: '';
-    position: absolute;
-    right: 0;
-    top: 0;
-    bottom: 0;
-    width: 40px;
-    background: linear-gradient(to left, var(--light) 0%, transparent 100%);
-    pointer-events: none;
-    z-index: 2;
-  }
-
-  .services-section .container::after {
-    background: linear-gradient(to left, var(--white) 0%, transparent 100%);
-  }
-
-  .news-section .container::after {
-    background: linear-gradient(to left, var(--white) 0%, transparent 100%);
   }
 }
 
@@ -2622,8 +2554,20 @@ a.hero__image-overlay:hover h3 { text-decoration: underline; }
   .hero__stats .stat-card i.ico { font-size: 20px; }
 }
 
-/* News section: cards removed, only WhatsApp alerts box remains */
-.news-section .container::after{display:none}
+/* Sector + Services cards on phones: all visible, one below the other, in a compact layout */
+@media (max-width: 768px) {
+  .location-grid, .services-grid { gap: 14px; }
+  .location-card, .service-card {
+    display: grid; grid-template-columns: 48px minmax(0, 1fr); column-gap: 14px; align-items: center;
+    padding: 18px 16px; text-align: left;
+  }
+  .location-icon, .service-icon { width: 48px; height: 48px; margin: 0; }
+  .location-icon i, .service-icon i { font-size: 22px; }
+  .location-card h3, .service-card h3 { font-size: 18px; line-height: 1.3; margin: 0; }
+  .location-card p, .service-card p { grid-column: 1 / -1; margin-top: 10px; }
+  .location-links { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; padding-top: 14px; }
+  .location-links a { text-align: center; }
+}
 
 /* Services & Why Us: 4 cards each */
 @media (min-width: 1025px) {
