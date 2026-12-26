@@ -105,6 +105,11 @@ body.inner { background: var(--light); }
   font-size: 12.5px; padding: 6px 12px; border-radius: 50px; pointer-events: none; transition: opacity .5s;
 }
 .viewer:fullscreen { border-radius: 0; height: 100vh; }
+/* keep the map buttons clear of the floating WhatsApp button (bottom right) */
+@media (max-width: 1320px) {
+  .viewer-tools { right: auto; left: 12px; }
+  .viewer-status { bottom: auto; top: 12px; }
+}
 
 .map-nav { display: flex; justify-content: space-between; gap: 12px; margin: 16px 0 0; flex-wrap: wrap; }
 .map-nav a { flex: 1 1 240px; background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
