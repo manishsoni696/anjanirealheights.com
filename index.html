@@ -29,8 +29,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@700;800&display=swap" rel="stylesheet">
 
-<link rel="stylesheet" href="style.css?v=13" />
-<link rel="stylesheet" href="/assets/css/pages.css?v=14">
+<link rel="stylesheet" href="style.css?v=17" />
+<link rel="stylesheet" href="/assets/css/pages.css?v=18">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -235,8 +235,8 @@
       <div class="hero__image-card">
         <div class="office-slider" id="officeSlider" aria-roledescription="carousel" aria-label="Photos of our office">
           <img class="office-slide is-active" src="assets/img/office-front.webp" alt="Anjani Real Heights office building, SSB 318-319, Pocket-A, Sector 14, Hisar" width="1000" height="948" fetchpriority="high" style="object-position:center 0%">
-          <img class="office-slide" src="assets/img/office-main.webp" alt="Anjani Real Heights main office interior" width="1000" height="750" loading="lazy" decoding="async">
-          <img class="office-slide" src="assets/img/office-cabin.webp" alt="Anjani Real Heights meeting cabin" width="1000" height="750" loading="lazy" decoding="async">
+          <img class="office-slide" data-src="assets/img/office-main.webp" alt="Anjani Real Heights main office interior" width="1000" height="750" decoding="async">
+          <img class="office-slide" data-src="assets/img/office-cabin.webp" alt="Anjani Real Heights meeting cabin" width="1000" height="750" decoding="async">
           <div class="office-dots" role="tablist">
             <button type="button" class="office-dot is-active" aria-label="Office front"></button>
             <button type="button" class="office-dot" aria-label="Main office"></button>
@@ -507,7 +507,16 @@
             </div>
             <div class="form-group">
               <label for="phone">Mobile Number *</label>
-              <input type="tel" id="phone" name="phone" placeholder="10-digit mobile" autocomplete="tel-national" inputmode="numeric" required pattern="[6-9][0-9]{9}" maxlength="10">
+              <div class="phone-field">
+                <div class="phone-code">
+                  <select id="phoneCountry" name="phoneCountry" aria-label="Country code" autocomplete="off">
+                    <option value="IN" selected>India (+91)</option>
+                  </select>
+                  <span id="phoneCode" aria-hidden="true">+91</span>
+                </div>
+                <input type="tel" id="phone" name="phone" placeholder="10-digit mobile" autocomplete="tel" inputmode="numeric" required aria-describedby="phoneError">
+              </div>
+              <p id="phoneError" class="field-error" aria-live="polite"></p>
             </div>
           </div>
 
@@ -562,7 +571,7 @@
           </button>
 
           <div class="cf-turnstile" data-sitekey="0x4AAAAAAGqTIbYbFzGNz0bH" data-appearance="interaction-only" data-size="flexible"></div>
-          <p class="form-privacy" style="font-size:13px;color:#666;margin:6px 0 0">Your details are used only to reply to your enquiry. See our <a href="/privacy-policy">Privacy Policy</a>.</p>
+          <p class="form-privacy">Your details are used only to reply to your enquiry. See our <a href="/privacy-policy">Privacy Policy</a>.</p>
           <p class="form-alt">Prefer WhatsApp? <a href="https://wa.me/919306766244?text=Hi%20Anjani%20Real%20Heights%2C%20I%20have%20a%20property%20enquiry." target="_blank" rel="noopener">Chat on 93067 66244</a></p>
 
           <div id="formStatus" class="form-status" role="status" aria-live="polite"></div>
@@ -915,10 +924,11 @@
   </div>
 </footer>
 
-<a class="waFloat" href="https://wa.me/919306766244" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">💬</a>
+<a class="waFloat" href="https://wa.me/919306766244" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><i class="ico" aria-hidden="true"><svg><use href="#i-whatsapp"/></svg></i></a>
 
 
-<script src="script.js?v=1.8" defer></script>
+<script src="/assets/js/phone.js?v=2" defer></script>
+<script src="script.js?v=2.0" defer></script>
 
 <script src="/assets/js/navmenu.js?v=1" defer></script>
 </body>

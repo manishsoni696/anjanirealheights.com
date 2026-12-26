@@ -28,7 +28,7 @@ body.inner { background: var(--light); }
 .btn-outline:hover { background: rgba(255,255,255,.12); }
 .btn-blue { background: var(--primary); color: var(--white); }
 .btn-blue:hover { background: #00528f; }
-.btn-wa { background: #25D366; color: var(--white); }
+.btn-wa { background: #25D366; color: var(--dark); }
 .btn-wa:hover { background: #1ebe5a; }
 .btn-ghost { background: var(--white); color: var(--dark); border-color: var(--border); }
 .btn-ghost:hover { border-color: var(--primary); color: var(--primary); }
@@ -172,7 +172,7 @@ table.rates mark { background: #ffe58a; padding: 0 1px; }
 }
 .res-card h3 { font-size: 20px; color: var(--dark); margin-bottom: 4px; }
 .res-card p { font-size: 14px; color: var(--text-light); margin-bottom: 8px; }
-.res-card span { color: var(--accent); font-weight: 700; font-size: 14px; }
+.res-card span { color: var(--accent-text); font-weight: 700; font-size: 14px; }
 
 @media (max-width: 900px) {
   .map-info { grid-template-columns: 1fr; }

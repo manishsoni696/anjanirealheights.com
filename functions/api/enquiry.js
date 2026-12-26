@@ -12,6 +12,8 @@
  * If neither works it returns an error, and the website falls back to EmailJS / WhatsApp.
  */
 
+import "../../assets/js/phone.js";   // shared number rules -> globalThis.arhPhone
+
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), {
     status,
@@ -57,10 +59,13 @@ export async function onRequestPost({ request, env }) {
   if (!body.type && body.leadType) body.type = body.leadType;
   if (isForm && body.source === "maps") body.message = (body.message ? body.message + "\n\n" : "") + "(Sent from the Maps page)";
 
+  // Full number with country code, e.g. +919306766244. Forms without a country list (Maps page) mean India.
+  const phone = globalThis.arhPhone.parse(clean(body.phone, 40), clean(body.phoneCountry, 2) || "IN");
+
   const lead = {
     type: body.type === "sell" ? "sell" : "buy",
     name: clean(body.name, 80),
-    phone: clean(body.phone, 15).replace(/\D/g, "").slice(-10),
+    phone: phone.e164,
     email: clean(body.email, 120),
     propertyType: clean(body.propertyType, 60),
     area: clean(body.area, 120),
@@ -70,7 +75,7 @@ export async function onRequestPost({ request, env }) {
     page: clean(body.page, 200),
   };
 
-  if (lead.name.length < 2 || !/^[6-9]\d{9}$/.test(lead.phone) || !lead.propertyType) {
+  if (lead.name.length < 2 || !phone.ok || !lead.propertyType) {
     return isForm ? done(false, 400) : json({ ok: false, error: "Please check name, phone and property type" }, 400);
   }
 
@@ -81,13 +86,15 @@ export async function onRequestPost({ request, env }) {
   let emailed = false;
 
   // Rate limit (uses the leads table): max 3 enquiries per IP in 10 minutes, and 3 per mobile number in 24 hours
+  // Older leads were saved as 10 digits without +91, so both forms are counted
+  const oldPhone = phone.country.iso === "IN" ? phone.national : lead.phone;
   if (env.DB) {
     try {
       const since10 = new Date(now.getTime() - 10 * 60 * 1000).toISOString();
       const since24 = new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString();
       const r = await env.DB.prepare(
-        "SELECT (SELECT COUNT(*) FROM leads WHERE ip = ?1 AND created_at > ?2) AS byIp, (SELECT COUNT(*) FROM leads WHERE phone = ?3 AND created_at > ?4) AS byPhone"
-      ).bind(ip, since10, lead.phone, since24).first();
+        "SELECT (SELECT COUNT(*) FROM leads WHERE ip = ?1 AND created_at > ?2) AS byIp, (SELECT COUNT(*) FROM leads WHERE phone IN (?3, ?5) AND created_at > ?4) AS byPhone"
+      ).bind(ip, since10, lead.phone, since24, oldPhone).first();
       if (r && (r.byIp >= 3 || r.byPhone >= 3)) return done(false, 429);
     } catch (e) {
       console.log("rate-limit check skipped", e && e.message);   // table not created yet -> first lead
@@ -140,8 +147,8 @@ export async function onRequestPost({ request, env }) {
       `<table cellpadding="8" style="font-family:Arial;font-size:14px;border-collapse:collapse">` +
       rows.map(([k, v]) => `<tr><td style="border:1px solid #ddd;background:#f5f8fc"><b>${esc(k)}</b></td><td style="border:1px solid #ddd">${esc(v)}</td></tr>`).join("") +
       `</table>` +
-      `<p style="font-family:Arial"><a href="tel:+91${lead.phone}">Call ${lead.phone}</a> &nbsp;|&nbsp; ` +
-      `<a href="https://wa.me/91${lead.phone}">WhatsApp ${lead.phone}</a></p>`;
+      `<p style="font-family:Arial"><a href="tel:${lead.phone}">Call ${lead.phone}</a> &nbsp;|&nbsp; ` +
+      `<a href="https://wa.me/${lead.phone.slice(1)}">WhatsApp ${lead.phone}</a></p>`;
 
     const payload = {
       sender: { name: "ARH Website", email: env.LEAD_FROM || "updates@anjanirealheights.com" },

@@ -80,7 +80,7 @@ window.addEventListener("scroll", () => {
 
 /* ==================== SCROLL-TRIGGERED FADE-IN ANIMATIONS ==================== */
 const fadeInElements = document.querySelectorAll(
-  ".section-header, .location-card, .service-card, .why-card, .news-card, .team-card, .map-download-card, .contact-card, .consultation-feature, .stat-card, .hero__badge, .hero__image-card, .news-subscribe, .areas-showcase, .seo-content"
+  ".section-header, .location-card, .service-card, .why-card, .news-card, .team-card, .map-download-card, .contact-card, .consultation-feature, .stat-card, .news-subscribe, .areas-showcase, .seo-content"
 );
 
 fadeInElements.forEach((el) => {
@@ -222,7 +222,15 @@ if (waFloat) {
   let i = 0, timer = null;
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  // Photos 2 and 3 wait in data-src, so they do not slow down the first photo
+  function loadRest() {
+    slides.forEach((s) => { if (s.dataset.src) { s.src = s.dataset.src; s.removeAttribute("data-src"); } });
+  }
+  const ready = (s) => s.complete && s.naturalWidth > 0;
+
   function show(n) {
+    const next = slides[(n + slides.length) % slides.length];
+    if (!ready(next)) return;   // never show an empty slide
     slides[i].classList.remove("is-active"); dots[i] && dots[i].classList.remove("is-active");
     i = (n + slides.length) % slides.length;
     slides[i].classList.add("is-active"); dots[i] && dots[i].classList.add("is-active");
@@ -230,10 +238,19 @@ if (waFloat) {
   function start() { if (!reduce && !timer) timer = setInterval(() => show(i + 1), 4500); }
   function stop() { clearInterval(timer); timer = null; }
 
-  dots.forEach((d, n) => d.addEventListener("click", () => { stop(); show(n); start(); }));
+  let wanted = -1;   // dot tapped before its photo arrived
+  dots.forEach((d, n) => d.addEventListener("click", () => {
+    stop(); loadRest();
+    wanted = ready(slides[n]) ? -1 : n;
+    show(n); start();
+  }));
+  slides.forEach((s, n) => s.addEventListener("load", () => {
+    if (wanted === n) { wanted = -1; stop(); show(n); start(); }
+  }));
   document.addEventListener("visibilitychange", () => (document.hidden ? stop() : start()));
-  // start after the page has finished loading so the first photo shows fast
-  if (document.readyState === "complete") start(); else window.addEventListener("load", start);
+  // after the page has finished loading: fetch the other photos, then start the slider
+  function begin() { loadRest(); start(); }
+  if (document.readyState === "complete") begin(); else window.addEventListener("load", begin);
 })();
 
 /* ==================== ENQUIRY FORM (Buy / Sell) ====================
@@ -257,13 +274,93 @@ function setStatus(text, ok) {
   formStatus.classList.toggle("is-err", !ok);
 }
 
+/* ---------- Mobile number + country code (rules: assets/js/phone.js) ---------- */
+const phoneRules = window.arhPhone;
+const phoneEl = document.getElementById("phone");
+const phoneCountryEl = document.getElementById("phoneCountry");
+const phoneErrorEl = document.getElementById("phoneError");
+let phoneUnknown = false;   // pasted "+" code that is not in our list
+
+function readPhone() {
+  const r = phoneRules.parse(phoneEl.value, phoneCountryEl.value);
+  if (phoneUnknown) { r.ok = false; r.e164 = ""; r.unknown = true; }
+  return r;
+}
+
+function showPhoneError(on) {
+  const r = on ? readPhone() : null;
+  const bad = !!r && !r.ok;
+  phoneErrorEl.textContent = bad ? phoneRules.error(r) : "";
+  phoneEl.classList.toggle("is-invalid", bad);
+  if (bad) phoneEl.setAttribute("aria-invalid", "true"); else phoneEl.removeAttribute("aria-invalid");
+}
+
+if (enquiryForm && phoneRules && phoneEl && phoneCountryEl) {
+  const codeText = document.getElementById("phoneCode");
+  let last = "";
+
+  // Build the country list: common countries first, then the rest A to Z
+  const groups = [["Common countries", phoneRules.list.slice(0, phoneRules.top)], ["All other countries", phoneRules.list.slice(phoneRules.top)]];
+  phoneCountryEl.textContent = "";
+  groups.forEach(([label, items]) => {
+    const g = document.createElement("optgroup");
+    g.label = label;
+    items.forEach((c) => g.appendChild(new Option(c.name + " (+" + c.dial + ")", c.iso, c.iso === "IN", c.iso === "IN")));
+    phoneCountryEl.appendChild(g);
+  });
+
+  const syncCountry = () => {
+    const c = phoneRules.get(phoneCountryEl.value);
+    codeText.textContent = "+" + c.dial;
+    phoneEl.placeholder = phoneRules.hint(c);
+  };
+
+  const onPhoneInput = (e) => {
+    const raw = phoneEl.value;
+    const grew = raw.length - last.length;
+    const pasted = grew > 1 || !e || !e.inputType || /^insert(FromPaste|FromDrop|Replacement)/.test(e.inputType);
+    let digits = raw.replace(/\D/g, "");
+
+    // One more key than the country allows: ignore that key (pasted digits are never cut)
+    if (!pasted && grew > 0 && digits.length > last.length && digits.length > phoneRules.room(digits, phoneCountryEl.value)) digits = last;
+
+    const caret = raw.slice(0, phoneEl.selectionStart).replace(/\D/g, "").length;
+    const r = phoneRules.parse(pasted ? raw : digits, phoneCountryEl.value);
+    phoneUnknown = r.unknown;
+    if (r.country.iso !== phoneCountryEl.value) { phoneCountryEl.value = r.country.iso; syncCountry(); }
+    if (raw !== r.national) {
+      phoneEl.value = r.national;
+      const at = r.national === digits ? Math.min(caret, digits.length) : r.national.length;
+      if (document.activeElement === phoneEl) phoneEl.setSelectionRange(at, at);
+    }
+    last = r.national;
+    showPhoneError(!!last && (pasted || !!phoneErrorEl.textContent));
+  };
+
+  phoneEl.addEventListener("input", onPhoneInput);
+  phoneEl.addEventListener("blur", () => showPhoneError(!!phoneEl.value));
+  phoneCountryEl.addEventListener("change", () => {
+    phoneUnknown = false;
+    syncCountry();
+    const r = readPhone();   // e.g. a leading 0 may now be removable
+    if (r.ok && r.country.iso === phoneCountryEl.value) phoneEl.value = last = r.national;
+    showPhoneError(!!phoneEl.value);
+  });
+  enquiryForm.addEventListener("reset", () => setTimeout(() => {
+    last = ""; phoneUnknown = false; syncCountry(); showPhoneError(false);
+  }));
+  syncCountry();
+  if (phoneEl.value) onPhoneInput();   // number already filled in by the browser
+}
+
 function getLead() {
   const f = enquiryForm;
   const v = (name) => (f.elements[name] ? String(f.elements[name].value || "").trim() : "");
   return {
     type: v("leadType") || "buy",
     name: v("name"),
-    phone: v("phone").replace(/\D/g, "").slice(-10),
+    phone: phoneRules ? readPhone().e164 : v("phone"),   // e.g. +919306766244
+    phoneCountry: v("phoneCountry") || "IN",
     email: v("email"),
     propertyType: v("propertyType"),
     area: v("area"),
@@ -358,11 +455,12 @@ if (enquiryForm) {
 
     const bad = [];
     if (l.name.length < 2) bad.push("name");
-    if (!/^[6-9]\d{9}$/.test(l.phone)) bad.push("phone");
+    if (!l.phone) bad.push("phone");
+    if (phoneRules) showPhoneError(true);
     if (!l.propertyType) bad.push("ptype");
     if (bad.length) {
       bad.forEach((id) => document.getElementById(id) && document.getElementById(id).classList.add("is-invalid"));
-      setStatus("Please fill your name, a valid 10-digit mobile number and the property type.", false);
+      setStatus("Please fill your name, a valid mobile number and the property type.", false);
       return;
     }
     if (l.website) return; // spam bot
