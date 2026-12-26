@@ -29,7 +29,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@700;800&display=swap" rel="stylesheet">
 
-<link rel="stylesheet" href="style.css?v=19" />
+<link rel="stylesheet" href="style.css?v=20" />
 <link rel="stylesheet" href="/assets/css/pages.css?v=18">
   <script type="application/ld+json">
 {
@@ -519,7 +519,8 @@
           <div class="form-row">
             <div class="form-group">
               <label for="name">Full Name *</label>
-              <input type="text" id="name" name="name" placeholder="Your name" autocomplete="name" required maxlength="80">
+              <input type="text" id="name" name="name" placeholder="Your name" autocomplete="name" required maxlength="80" aria-describedby="nameError">
+              <p id="nameError" class="field-error" aria-live="polite"></p>
             </div>
             <div class="form-group">
               <label for="phone">Mobile Number *</label>
@@ -539,7 +540,7 @@
           <div class="form-row">
             <div class="form-group">
               <label for="ptype">Property Type *</label>
-              <select id="ptype" name="propertyType" required>
+              <select id="ptype" name="propertyType" required aria-describedby="ptypeError">
                 <option value="">Select type</option>
                 <option>Residential Plot</option>
                 <option>House / Kothi</option>
@@ -549,6 +550,7 @@
                 <option>Agricultural Land</option>
                 <option>Other</option>
               </select>
+              <p id="ptypeError" class="field-error" aria-live="polite"></p>
             </div>
             <div class="form-group">
               <label for="area" data-buy="Preferred Sector / Area" data-sell="Property Location / Plot No.">Preferred Sector / Area</label>
@@ -556,6 +558,9 @@
             </div>
           </div>
 
+          <details class="form-more">
+            <summary>Add more details (optional)</summary>
+            <div class="form-more__body">
           <div class="form-row">
             <div class="form-group">
               <label for="size">Size</label>
@@ -568,14 +573,17 @@
           </div>
 
           <div class="form-group">
-            <label for="email">Email (optional)</label>
-            <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" maxlength="120">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" maxlength="120" aria-describedby="emailError">
+            <p id="emailError" class="field-error" aria-live="polite"></p>
           </div>
 
           <div class="form-group">
-            <label for="msg">Anything else? (optional)</label>
+            <label for="msg">Anything else?</label>
             <textarea id="msg" name="message" rows="3" maxlength="1000" placeholder="Corner plot, park facing, timeline, etc."></textarea>
           </div>
+            </div>
+          </details>
 
           <div class="hp-field" aria-hidden="true">
             <label for="website">Leave this empty</label>
@@ -944,7 +952,7 @@
 
 
 <script src="/assets/js/phone.js?v=2" defer></script>
-<script src="script.js?v=2.0" defer></script>
+<script src="script.js?v=2.1" defer></script>
 
 <script src="/assets/js/navmenu.js?v=1" defer></script>
 </body>

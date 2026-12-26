@@ -353,6 +353,35 @@ if (enquiryForm && phoneRules && phoneEl && phoneCountryEl) {
   if (phoneEl.value) onPhoneInput();   // number already filled in by the browser
 }
 
+/* ---------- Errors just below the other fields ---------- */
+const fieldChecks = {
+  name: (v) => (v.length < 2 ? "Please enter your name" : ""),
+  ptype: (v) => (v ? "" : "Please select a property type"),
+  email: (v) => (!v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? "" : "Please check your email address, or leave it empty")
+};
+
+function checkField(id, on = true) {
+  const el = document.getElementById(id);
+  const msg = on ? fieldChecks[id](el.value.trim()) : "";
+  document.getElementById(id + "Error").textContent = msg;
+  el.classList.toggle("is-invalid", !!msg);
+  if (msg) el.setAttribute("aria-invalid", "true"); else el.removeAttribute("aria-invalid");
+  return !msg;
+}
+
+if (enquiryForm) {
+  Object.keys(fieldChecks).forEach((id) => {
+    const el = document.getElementById(id);
+    // after an error, it goes away as soon as the field is right
+    ["input", "change"].forEach((ev) => el.addEventListener(ev, () => { if (el.classList.contains("is-invalid")) checkField(id); }));
+  });
+  document.getElementById("email").addEventListener("blur", () => checkField("email"));
+  enquiryForm.addEventListener("reset", () => {
+    Object.keys(fieldChecks).forEach((id) => checkField(id, false));
+    enquiryForm.querySelector(".form-more").open = false;
+  });
+}
+
 function getLead() {
   const f = enquiryForm;
   const v = (name) => (f.elements[name] ? String(f.elements[name].value || "").trim() : "");
@@ -451,16 +480,19 @@ if (enquiryForm) {
     e.preventDefault();
     const l = getLead();
     const btn = enquiryForm.querySelector('button[type="submit"]');
-    enquiryForm.querySelectorAll(".is-invalid").forEach((el) => el.classList.remove("is-invalid"));
 
     const bad = [];
-    if (l.name.length < 2) bad.push("name");
+    if (!checkField("name")) bad.push("name");
     if (!l.phone) bad.push("phone");
     if (phoneRules) showPhoneError(true);
-    if (!l.propertyType) bad.push("ptype");
+    if (!checkField("ptype")) bad.push("ptype");
+    if (!checkField("email")) bad.push("email");
     if (bad.length) {
-      bad.forEach((id) => document.getElementById(id) && document.getElementById(id).classList.add("is-invalid"));
-      setStatus("Please fill your name, a valid mobile number and the property type.", false);
+      setStatus("", false);
+      if (bad.includes("email")) enquiryForm.querySelector(".form-more").open = true;
+      const first = document.getElementById(bad[0]);   // take the visitor to the first mistake
+      first.focus({ preventScroll: true });
+      first.scrollIntoView({ block: "center" });
       return;
     }
     if (l.website) return; // spam bot
