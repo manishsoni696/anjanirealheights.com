@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HSVP Transfer Fees in Hisar – Plot, Floor, SCO, Booth</title>
+<title>HSVP Transfer Fee Calculator Hisar – Plot, Floor, SCO</title>
 <meta name="description" content="HSVP (HUDA) transfer fee in Hisar (Medium zone) for residential plots, independent floors, SCO/SCF, booths, clinics and schools, as per HSVP order dated 05.12.2020.">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://anjanirealheights.com/hsvp-transfer-fees/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Anjani Real Heights">
-<meta property="og:title" content="HSVP Transfer Fees in Hisar – Plot, Floor, SCO, Booth | Anjani Real Heights">
+<meta property="og:title" content="HSVP Transfer Fee Calculator Hisar – Plot, Floor, SCO | Anjani Real Heights">
 <meta property="og:description" content="HSVP (HUDA) transfer fee in Hisar (Medium zone) for residential plots, independent floors, SCO/SCF, booths, clinics and schools, as per HSVP order dated 05.12.2020.">
 <meta property="og:image" content="https://anjanirealheights.com/assets/img/office-front.webp">
 <meta property="og:url" content="https://anjanirealheights.com/hsvp-transfer-fees/">
@@ -22,6 +22,17 @@
 <link rel="stylesheet" href="/assets/css/pages.css?v=20">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "HSVP Transfer Fees in Hisar", "url": "https://anjanirealheights.com/hsvp-transfer-fees/", "publisher": {"@type": "RealEstateAgent", "name": "Anjani Real Heights", "url": "https://anjanirealheights.com"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://anjanirealheights.com/"}, {"@type": "ListItem", "position": 2, "name": "HSVP Transfer Fees", "item": "https://anjanirealheights.com/hsvp-transfer-fees/"}]}</script>
+<style>
+.fee-calc { background: var(--white); border: 1px solid var(--border); border-top: 4px solid var(--primary); border-radius: 14px; padding: 20px 22px; margin-top: 22px; scroll-margin-top: 112px; }
+.fee-calc h2 { font-size: 21px; color: var(--dark); margin-bottom: 12px; }
+.fc-grid { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 14px; }
+.fc-grid select { font-size: 16px; }
+.fc-out { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; background: #eaf3fb; border-radius: 12px; padding: 14px 16px; margin: 16px 0 10px; }
+.fc-out b { font-size: 30px; line-height: 1.2; color: var(--dark); font-variant-numeric: tabular-nums; }
+.fc-out span { font-size: 14.5px; color: var(--text); }
+.fc-note { font-size: 13.5px; color: var(--text-light); }
+@media (max-width: 768px) { .fee-calc { padding: 18px 16px; } .fc-grid { grid-template-columns: 1fr; } }
+</style>
 </head>
 <body class="inner" id="top">
 <header class="header">
@@ -60,6 +71,18 @@
 <main class="inner-section" id="fees">
   <div class="container">
     <div class="disclaimer" role="note"><i class="ico" aria-hidden="true"><svg><use href="/assets/icons.svg#i-info"/></svg></i><div><strong>Disclaimer:</strong> These fees are taken from the HSVP order referred to on this page (endst. no. A-7/2020/193115 dated 05.12.2020) and are shown for general information only. HSVP may revise them at any time. Anjani Real Heights Pvt. Ltd. and its owners accept <strong>no responsibility or liability</strong> for any decision, loss or transaction based on this information. Please confirm the current fee with the HSVP Estate Office, Hisar or other official sources before applying for any transfer.</div></div>
+
+    <section class="fee-calc" id="calculator" aria-labelledby="calch">
+      <h2 id="calch">HSVP transfer fee calculator</h2>
+      <div class="fc-grid">
+        <div class="df"><label for="fcType">Property type</label><select id="fcType" autocomplete="off"><option value="0" selected>Residential plot / house</option><option value="1">Independent floor registration</option><option value="2">Commercial</option><option value="3">Clinic, nursing home or school</option><option value="other">Any property not listed</option><option value="death">Transfer after the allottee’s death</option></select></div>
+        <div class="df" id="fcSizeBox"><label for="fcSize" id="fcSizeLabel">Plot size</label><select id="fcSize" autocomplete="off"><option value="5" selected>10 Marla &amp; above</option></select></div>
+        <div class="df" id="fcZoneBox"><label for="fcZone">City zone</label><select id="fcZone" autocomplete="off"><option value="2" selected>Medium (Hisar)</option><option value="5">Hyper</option><option value="4">High-I</option><option value="3">High-II</option><option value="1">Low-I</option><option value="0">Low-II</option></select></div>
+      </div>
+      <div class="fc-out" role="status"><b id="fcFee">₹12,000</b><span id="fcFor">Residential plot / house, 10 Marla &amp; above, Medium zone (Hisar)</span></div>
+      <p class="fc-note">HSVP administrative fee only, as per the order dated 05.12.2020. Stamp duty, registration and any HSVP dues are separate. The order refers to properties whose full price has been paid or whose instalment schedule is over. If your plot size is not in the list, please confirm the fee with the Estate Office. <a href="#zoneh" style="color:var(--primary);font-weight:600">Which zone is my city?</a></p>
+      <noscript><p class="fc-note">The calculator needs JavaScript. All fees are in the tables below.</p></noscript>
+    </section>
 
     <div class="fee-hero">
       <div class="fee-zone"><small>Your city</small><strong>Hisar = Medium zone</strong><p>Index 0.60 as per Town &amp; Country Planning memo no. 8/2/2016-2TCP dated 11.02.2016.</p></div>
@@ -185,6 +208,31 @@
 <script>
 (function(){var g=document.getElementById('feeGrid'),b=document.querySelectorAll('.fee-toggle button');
 b.forEach(function(x){x.addEventListener('click',function(){b.forEach(function(y){var on=y===x;y.classList.toggle('is-active',on);y.setAttribute('aria-pressed',on);});g.classList.toggle('is-hisar',x.getAttribute('data-v')==='hisar');});});})();
+</script>
+<script>
+/* Calculator: every fee is read from the tables on this page, so change fees only in the tables */
+(function(){
+var $=function(i){return document.getElementById(i);},type=$('fcType'),size=$('fcSize'),zone=$('fcZone'),tables=document.querySelectorAll('#feeGrid .fee-table');
+var flat={other:'₹10,000',death:'₹1,000'};
+function rows(){return tables[type.value].tBodies[0].rows;}
+function fill(){
+  var f=flat[type.value];
+  $('fcSizeBox').hidden=!!f;$('fcZoneBox').hidden=!!f;
+  $('fcSizeBox').style.display=$('fcZoneBox').style.display=f?'none':'';
+  if(f)return;
+  $('fcSizeLabel').textContent=type.value<2?'Plot size':'Property';
+  size.innerHTML='';
+  [].forEach.call(rows(),function(r,i){size.add(new Option(r.cells[0].textContent,i));});
+}
+function show(){
+  var t=type.options[type.selectedIndex].text,f=flat[type.value];
+  $('fcFee').textContent=f||rows()[size.value].querySelector('.z'+zone.value).textContent;
+  $('fcFor').textContent=f?t+', all zones':t+', '+size.options[size.selectedIndex].text+', '+(zone.value==='2'?'Medium zone (Hisar)':zone.options[zone.selectedIndex].text+' zone');
+}
+type.addEventListener('change',function(){fill();show();});
+size.addEventListener('change',show);zone.addEventListener('change',show);
+fill();size.value='5';show();
+})();
 </script>
 <script src="/assets/js/navmenu.js?v=1" defer></script>
 </body>
