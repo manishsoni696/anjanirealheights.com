@@ -2474,6 +2474,7 @@ i.ico svg {
   .brand__logo { width: 84px; }
   .header__cta { flex-direction: row; width: auto; gap: 8px; order: 2; }
   .header__cta .chip {
+    gap: 0;
     width: 42px;
     height: 42px;
     padding: 0;
