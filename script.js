@@ -113,7 +113,7 @@ function animateCounter(element, target, duration = 1000) {
 
   function updateCounter(currentTime) {
     const elapsed = currentTime - startTime;
-    const progress = Math.min(elapsed / duration, 1);
+    const progress = Math.max(0, Math.min(elapsed / duration, 1));
 
     // Ease-out function
     const easeOut = 1 - Math.pow(1 - progress, 3);
