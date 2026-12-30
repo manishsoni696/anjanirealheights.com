@@ -41,6 +41,8 @@
     var v = String($("fTotal").value || "").replace(/[^\d]/g, "");
     return v ? parseInt(v, 10) : 0;
   }
+  function num(id) { var v = String($(id).value || "").replace(/[^\d]/g, ""); return v ? parseInt(v, 10) : 0; }
+  function deedType() { var r = form.querySelector('input[name="deedType"]:checked'); return r ? r.value : "conv"; }
   function saleType() { var r = form.querySelector('input[name="saleType"]:checked'); return r ? r.value : "allot"; }
   var ready = false;
   /* Owner 1's address + mobile live inside the Owner 1 card (kept by reference, so they survive add / remove / reset) */
@@ -72,7 +74,9 @@
 
   /* ---------- read form ---------- */
   function data() {
-    var total = amount(), r = rate();
+    var supp = deedType() === "supp";
+    var init = num("fInit"), enh = num("fEnh");
+    var total = supp ? init + enh : amount(), r = rate(), base = supp ? enh : total;
     var a1 = blank($("fAddr").value, 30);
     var ps = people.list().map(function (p, i) {
       return { n: blank(p.name, 20), r: p.rel + " " + blank(p.relName, 16), a: (i && p.addrMode === "diff") ? blank(p.addr, 30) : a1 };
@@ -93,7 +97,9 @@
     };
     var city = up($("fOffice").value) || "HISAR";
     return {
-      total: total, rate: r, duty: total ? stampDuty(total, r) : 0,
+      total: total, rate: r, duty: base ? stampDuty(base, r) : 0, base: base,
+      supp: supp, init: init, enh: enh,
+      pDate: up($("fPDate").value), vasika: up($("fVasika").value), vDate: up($("fVDate").value),
       tr: tr, groups: groups,
       plot: "PLOT NO. – " + blank($("fPlot").value, 8) + ", SECTOR – " + blank($("fSector").value, 6) + ", " + city,
       area: up($("fArea").value) || "______",
@@ -228,6 +234,43 @@
     return B;
   }
 
+  /* ---------- supplementary deed of conveyance (enhanced compensation) ---------- */
+  function suppBlocks(d) {
+    var B = [], p = function (text, o) { o = o || {}; o.text = text; B.push(o); };
+    var rs = function (n) { return n ? "Rs. " + inr(n) + "/- (Rs. " + words(n) + " Only)" : "Rs. ________/- (Rs. ______________________________ Only)"; };
+    var r0 = function (n) { return n ? "Rs. " + inr(n) + "/-" : "Rs. ________/-"; };
+    var plot = "plot No. " + d.plotNo + " Sector " + d.sector + ", " + d.city.charAt(0) + d.city.slice(1).toLowerCase();
+    var city = d.city.charAt(0) + d.city.slice(1).toLowerCase();
+    if (d.space) B.push({ space: true });
+    p("SUPPLEMENTARY DEED OF CONVEYANCE", { align: "center", bold: true, u: true, gap: 10 });
+    p("Stamp Duty " + r0(d.duty), { align: "center", bold: true, gap: 10 });
+    p("Enhancement Cost " + r0(d.enh), { bold: true, gap: 12 });
+    p("This supplementary deed of conveyance made the ________ day of ________, " + d.year + " between the Haryana Shehri Vikas Pradhikaran acting through the Estate Officer, " + city + " (hereinafter called the vendor) of the one part and " + d.ps.map(function (o) { return o.n + " " + o.r; }).join(" AND ") + " (the Transferee" + (d.joint ? "s" : "") + ") of the other part.", { align: "justify" });
+    p("Whereas by a Deed of Conveyance dated " + (d.pDate || "_________") + " and made by " + d.tr + " as are parties hereto and in the same order (hereinafter called \u201cthe principal deed of conveyance\u201d) the vendor transferred to the purchaser/transferee " + plot + " measuring " + d.area + " sq. meters and the principal deed of conveyance has been registered in the office of Sub Registrar, " + city + " vide vasika No. " + (d.vasika || "________") + " dated " + (d.vDate || "__________"), { align: "justify" });
+    p("AND WHEREAS the deed of conveyance of aforesaid " + plot + " as executed on the initial cost i.e. " + rs(d.init) + " without the cost of enhance compensation i.e. " + rs(d.enh) + " and registered in the Sub- registrar office as referred in the above para. Now the cost of " + plot + " becomes " + rs(d.init && d.enh ? d.total : 0) + " including the enhanced compensation amount.", { align: "justify" });
+    p("Now these presents witness and the parties hereto hereby agree as follows :-", { align: "justify" });
+    p("That the principal deed of conveyance shall be so read and construed as if :-", { num: "1.", align: "justify" });
+    p("(a) That cost of " + plot + " becomes " + r0(d.init && d.enh ? d.total : 0) + " instead of " + r0(d.init) + ".", { indent: true, align: "justify" });
+    p("That as rectified and modified as aforesaid the principal deed of conveyance shall remain in full force and effect.", { num: "2.", align: "justify", gap: 34 });
+    p("SIGNATURE OF TRANSFEREE" + (d.joint ? "S" : ""), { bold: true, align: "right", gap: 20 });
+    p("In the presence of Witnesses:-", { bold: true, gap: 12, grp: "tw" });
+    [d.w1, d.w2].forEach(function (w, i) {
+      p("Name : " + w.line1, { num: (i + 1) + ".", grp: "tw", gap: 4 });
+      p("Residence : " + w.line2, { indent: true, grp: "tw", gap: 4 });
+      p("Occupation : _______________________", { indent: true, grp: "tw", gap: 4 });
+      p("Signature", { align: "right", grp: "tw", gap: i ? 22 : 16 });
+    });
+    p("Signed for and on behalf of the Haryana Shehri Vikas Pradhikaran and acting under his Authority at " + city + " the _______ Day of ____________ " + d.year + ".", { align: "justify", gap: 30, grp: "eo" });
+    p("(ESTATE OFFICER)", { align: "right", gap: 14, grp: "eo" });
+    p("In the presence of Witnesses :", { bold: true, gap: 12, grp: "eo" });
+    [1, 2].forEach(function (i) {
+      p("Name ____________________________ (Signature)", { num: i + ".", grp: "eo", gap: 4 });
+      p("O/O Estate Officer, HSVP " + city + ".", { indent: true, grp: "eo", gap: 4 });
+      p("Occupation :", { indent: true, grp: "eo", gap: i === 1 ? 16 : 0 });
+    });
+    return B;
+  }
+
   /* ---------- forwarding letter (submitted with the deed) ---------- */
   function letterBlocks(d) {
     var B = [], p = function (text, o) { o = o || {}; o.text = text; B.push(o); };
@@ -257,7 +300,7 @@
     return B;
   }
   var KIND = {
-    deed: { blocks: function (d) { return d.auction ? auctionBlocks(d) : blocks(d); }, base: "Conveyance-Deed", pdfFont: "helvetica", fs: 10.5, lh: 1.45, mx: 72, pageNo: true, wFont: "Verdana", wSz: 20, wMx: 1440, wLine: 300 },
+    deed: { blocks: function (d) { return d.supp ? suppBlocks(d) : d.auction ? auctionBlocks(d) : blocks(d); }, base: "Conveyance-Deed", pdfFont: "helvetica", fs: 10.5, lh: 1.45, mx: 72, pageNo: true, wFont: "Verdana", wSz: 20, wMx: 1440, wLine: 300 },
     letter: { onePage: true, blocks: function (d) { return letterBlocks(d); }, base: "Forwarding-Letter", pdfFont: "times", fs: 13, lh: 1.35, mx: 90, pageNo: false, wFont: "Times New Roman", wSz: 26, wMx: 1800, wLine: 276 }
   };
   var view = "letter";
@@ -266,11 +309,18 @@
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function render() {
     var d = data();
-    $("auctionFields").hidden = !d.auction;
+    form.parentNode.parentNode.querySelectorAll("[data-only]").forEach(function (el) { el.style.display = el.getAttribute("data-only") === (d.supp ? "supp" : "conv") ? "" : "none"; });
+    if (d.supp) view = "deed";
+    document.querySelectorAll(".pv-tab").forEach(function (u) { var on = u.getAttribute("data-v") === view; u.classList.toggle("is-active", on); u.setAttribute("aria-selected", on); });
+    $("actNo").textContent = d.supp ? "1" : "2";
+    $("actDeed").textContent = d.supp ? "Supplementary deed" : "Conveyance deed";
+    $("tabDeed").textContent = d.supp ? "Supplementary deed" : "2. Conveyance deed";
+    $("suppWords").textContent = d.supp && d.init && d.enh ? "New total cost: Rs. " + inr(d.total) + "/- (" + words(d.total) + " ONLY)" : "";
+    $("auctionFields").hidden = !d.auction || d.supp;
     $("sdRate").textContent = d.rate + "%";
-    $("sdExact").textContent = d.total ? "Rs " + inr(Math.floor(d.total * d.rate / 100)) + "." + ("0" + (d.total * d.rate % 100)).slice(-2) : "–";
-    $("sdValue").textContent = d.total ? "Rs " + inr(d.duty) + "/-" : "–";
-    $("sdWords").textContent = d.total ? words(d.duty) + " ONLY" : "Enter the total cost to calculate";
+    $("sdExact").textContent = d.base ? "Rs " + inr(Math.floor(d.base * d.rate / 100)) + "." + ("0" + (d.base * d.rate % 100)).slice(-2) : "–";
+    $("sdValue").textContent = d.base ? "Rs " + inr(d.duty) + "/-" : "–";
+    $("sdWords").textContent = d.base ? words(d.duty) + " ONLY" : (d.supp ? "Enter the enhancement cost to calculate" : "Enter the total cost to calculate");
     $("totWords").textContent = d.total ? "Rs. " + words(d.total) + " ONLY" : "";
     var h = "";
     preview.className = view === "letter" ? "is-letter" : "";
@@ -286,7 +336,7 @@
   $("fPhone").addEventListener("input", function () { var v = this.value.replace(/\D/g, "").slice(0, 10); if (v !== this.value) this.value = v; });
   form.addEventListener("input", render);
   form.addEventListener("change", render);
-  $("fTotal").addEventListener("blur", function () { var a = amount(); if (a) this.value = inr(a); });
+  ["fTotal", "fInit", "fEnh"].forEach(function (id) { $(id).addEventListener("blur", function () { var a = num(id); if (a) this.value = inr(a); }); });
   $("fYear").value = $("fYear").value || String(new Date().getFullYear());
   ready = true;
   render();
@@ -297,12 +347,12 @@
       if (!o.name.trim()) miss.push("Owner " + (i + 1) + " name");
       if (i && o.addrMode === "diff" && !o.addr.trim()) miss.push("Owner " + (i + 1) + " address");
     });
-    var req = [["fTotal", "Total cost"], ["fPlot", "Plot no."], ["fSector", "Sector"]];
+    var req = deedType() === "supp" ? [["fInit", "Initial cost"], ["fEnh", "Enhancement cost"], ["fPlot", "Plot no."], ["fSector", "Sector"]] : [["fTotal", "Total cost"], ["fPlot", "Plot no."], ["fSector", "Sector"]];
     req.forEach(function (x) {
       if (!String($(x[0]).value).trim()) miss.push(x[1]);
     });
     if (miss.length) { alertBox("Please fill: " + miss.join(", ")); return false; }
-    var ph = String($("fPhone").value).trim();
+    var ph = deedType() === "supp" ? "" : String($("fPhone").value).trim();
     if (ph && !/^\d{10}$/.test(ph)) { alertBox("Mobile number must be exactly 10 digits."); return false; }
     alertBox(""); return true;
   }
@@ -310,7 +360,8 @@
   function fileBase(kind) {
     var n = up((people.list()[0] || {}).name).replace(/[^A-Z0-9]+/g, "-").replace(/^-|-$/g, "");
     var pl = up($("fPlot").value).replace(/[^A-Z0-9]+/g, "-");
-    return KIND[kind].base + (pl ? "-Plot-" + pl : "") + (n ? "-" + n : "");
+    var base = kind === "deed" && deedType() === "supp" ? "Supplementary-Deed" : KIND[kind].base;
+    return base + (pl ? "-Plot-" + pl : "") + (n ? "-" + n : "");
   }
   function load(src) {
     return new Promise(function (res, rej) {
@@ -510,6 +561,6 @@
   });
 
   $("btnReset").addEventListener("click", function () {
-    setTimeout(function () { ESTAMP = null; stampInfo(""); people.reset(); $("fYear").value = String(new Date().getFullYear()); $("fOffice").value = "Hisar"; render(); alertBox(""); }, 0);
+    setTimeout(function () { ESTAMP = null; stampInfo(""); people.reset(); view = "letter"; $("fYear").value = String(new Date().getFullYear()); $("fOffice").value = "Hisar"; render(); alertBox(""); }, 0);
   });
 })();
