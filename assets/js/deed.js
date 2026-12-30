@@ -75,8 +75,9 @@
   /* ---------- read form ---------- */
   function data() {
     var supp = deedType() === "supp";
-    var init = num("fInit"), enh = num("fEnh");
-    var total = supp ? init + enh : amount(), r = rate(), base = supp ? enh : total;
+    /* supplementary: user gives the new total and the old deed's cost; the difference is the enhancement */
+    var init = num("fInit"), newTot = num("fNew"), enh = newTot > init && init ? newTot - init : 0;
+    var total = supp ? (enh ? newTot : 0) : amount(), r = rate(), base = supp ? enh : total;
     var a1 = blank($("fAddr").value, 30);
     var ps = people.list().map(function (p, i) {
       return { n: blank(p.name, 20), r: p.rel + " " + blank(p.relName, 16), a: (i && p.addrMode === "diff") ? blank(p.addr, 30) : a1 };
@@ -98,7 +99,7 @@
     var city = up($("fOffice").value) || "HISAR";
     return {
       total: total, rate: r, duty: base ? stampDuty(base, r) : 0, base: base,
-      supp: supp, init: init, enh: enh,
+      supp: supp, init: init, enh: enh, newTot: newTot,
       pDate: up($("fPDate").value), vasika: up($("fVasika").value), vDate: up($("fVDate").value),
       tr: tr, groups: groups,
       plot: "PLOT NO. – " + blank($("fPlot").value, 8) + ", SECTOR – " + blank($("fSector").value, 6) + ", " + city,
@@ -315,7 +316,7 @@
     $("actNo").textContent = d.supp ? "1" : "2";
     $("actDeed").textContent = d.supp ? "Supplementary deed" : "Conveyance deed";
     $("tabDeed").textContent = d.supp ? "Supplementary deed" : "2. Conveyance deed";
-    $("suppWords").textContent = d.supp && d.init && d.enh ? "New total cost: Rs. " + inr(d.total) + "/- (" + words(d.total) + " ONLY)" : "";
+    $("suppWords").textContent = !d.supp ? "" : d.enh ? "Enhancement cost (difference): Rs. " + inr(d.enh) + "/- (" + words(d.enh) + " ONLY)" : (d.newTot && d.init ? "Total cost now must be more than the cost in the old deed." : "");
     $("auctionFields").hidden = !d.auction || d.supp;
     $("sdRate").textContent = d.rate + "%";
     $("sdExact").textContent = d.base ? "Rs " + inr(Math.floor(d.base * d.rate / 100)) + "." + ("0" + (d.base * d.rate % 100)).slice(-2) : "–";
@@ -336,7 +337,7 @@
   $("fPhone").addEventListener("input", function () { var v = this.value.replace(/\D/g, "").slice(0, 10); if (v !== this.value) this.value = v; });
   form.addEventListener("input", render);
   form.addEventListener("change", render);
-  ["fTotal", "fInit", "fEnh"].forEach(function (id) { $(id).addEventListener("blur", function () { var a = num(id); if (a) this.value = inr(a); }); });
+  ["fTotal", "fInit", "fNew"].forEach(function (id) { $(id).addEventListener("blur", function () { var a = num(id); if (a) this.value = inr(a); }); });
   $("fYear").value = $("fYear").value || String(new Date().getFullYear());
   ready = true;
   render();
@@ -347,12 +348,13 @@
       if (!o.name.trim()) miss.push("Owner " + (i + 1) + " name");
       if (i && o.addrMode === "diff" && !o.addr.trim()) miss.push("Owner " + (i + 1) + " address");
     });
-    var req = deedType() === "supp" ? [["fInit", "Initial cost"], ["fEnh", "Enhancement cost"], ["fPlot", "Plot no."], ["fSector", "Sector"]] : [["fTotal", "Total cost"], ["fPlot", "Plot no."], ["fSector", "Sector"]];
+    var req = deedType() === "supp" ? [["fNew", "Total cost of property now"], ["fInit", "Cost in the old conveyance deed"], ["fPlot", "Plot no."], ["fSector", "Sector"]] : [["fTotal", "Total cost"], ["fPlot", "Plot no."], ["fSector", "Sector"]];
     req.forEach(function (x) {
       if (!String($(x[0]).value).trim()) miss.push(x[1]);
     });
     if (miss.length) { alertBox("Please fill: " + miss.join(", ")); return false; }
-    var ph = deedType() === "supp" ? "" : String($("fPhone").value).trim();
+    if (deedType() === "supp" && num("fNew") <= num("fInit")) { alertBox("Total cost of property now must be more than the cost in the old conveyance deed."); return false; }
+    var ph = String($("fPhone").value).trim();
     if (ph && !/^\d{10}$/.test(ph)) { alertBox("Mobile number must be exactly 10 digits."); return false; }
     alertBox(""); return true;
   }
