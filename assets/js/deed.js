@@ -70,6 +70,10 @@
     return 6;                                                          /* male + female together 6% */
   }
   function stampDuty(total, r) { return Math.ceil((total * r) / 10000) * 100; } /* rounded UP to the next Rs 100 */
+  /* text the user typed is printed in bold: it is wrapped in \u0001 ... \u0002 and drawn bold by the preview, PDF and Word */
+  function Bw(s) { return s ? "\u0001" + s + "\u0002" : s; }
+  function plain(s) { return String(s).replace(/[\u0001\u0002]/g, ""); }
+  function ymd(v) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v || "")); return m ? m[3] + "-" + m[2] + "-" + m[1] : up(v); }
   function blank(v, n) { v = up(v); return v || new Array(n || 12).join("_"); }
 
   /* ---------- read form ---------- */
@@ -87,46 +91,46 @@
     var groups = [];
     ps.forEach(function (p) { var g = groups[groups.length - 1]; if (g && g.a === p.a) g.ps.push(p); else groups.push({ a: p.a, ps: [p] }); });
     groups.forEach(function (g) { g.ro = "R/O " + g.a + (/HARYANA$/.test(g.a) ? "" : ", HARYANA"); });
-    var tr = groups.map(function (g) {
+    var tr = Bw(groups.map(function (g) {
       return g.ps.map(function (p) { return p.n + " " + p.r; }).join(" AND ") + (g.ps.length === 2 ? " BOTH" : g.ps.length > 2 ? " ALL" : "") + " " + g.ro;
-    }).join(" AND ");
+    }).join(" AND "));
     var w = function (i) {
       return {
-        line1: blank($("w" + i + "Name").value, 20) + " " + $("w" + i + "Rel").value + " SH " + blank($("w" + i + "Father").value, 16),
-        line2: blank($("w" + i + "Addr").value, 30)
+        line1: Bw(blank($("w" + i + "Name").value, 20) + " " + $("w" + i + "Rel").value + " SH " + blank($("w" + i + "Father").value, 16)),
+        line2: Bw(blank($("w" + i + "Addr").value, 30))
       };
     };
     var city = up($("fOffice").value) || "HISAR";
     return {
       total: total, rate: r, duty: base ? stampDuty(base, r) : 0, base: base,
       supp: supp, init: init, enh: enh, newTot: newTot,
-      pDate: up($("fPDate").value), vasika: up($("fVasika").value), vDate: up($("fVDate").value),
+      pDate: Bw(ymd($("fPDate").value)), vasika: Bw(up($("fVasika").value)),
       tr: tr, groups: groups,
-      plot: "PLOT NO. – " + blank($("fPlot").value, 8) + ", SECTOR – " + blank($("fSector").value, 6) + ", " + city,
-      area: up($("fArea").value) || "______",
-      appDate: up($("fAppDate").value) || "_________",
-      year: up($("fYear").value) || "20__",
-      city: city, w1: w(1), w2: w(2), joint: joint,
+      plot: Bw("PLOT NO. – " + blank($("fPlot").value, 8) + ", SECTOR – " + blank($("fSector").value, 6) + ", " + city),
+      area: Bw(up($("fArea").value) || "______"),
+      appDate: Bw(up($("fAppDate").value) || "_________"),
+      year: Bw(up($("fYear").value) || "20__"),
+      city: Bw(city), cityT: Bw(city.charAt(0) + city.slice(1).toLowerCase()), w1: w(1), w2: w(2), joint: joint,
       ps: ps,
       addr: blank($("fAddr").value, 30), phone: String($("fPhone").value || "").trim(),
-      office: up($("fOffice").value) || "HISAR",
-      plotNo: blank($("fPlot").value, 8), sector: blank($("fSector").value, 6),
+      office: Bw(up($("fOffice").value) || "HISAR"),
+      plotNo: Bw(blank($("fPlot").value, 8)), sector: Bw(blank($("fSector").value, 6)),
       space: $("fSpace").checked || !!ESTAMP,
       auction: saleType() === "auction",
-      memoNo: up($("fMemoNo").value), memoDate: up($("fMemoDate").value)
+      memoNo: Bw(up($("fMemoNo").value)), memoDate: Bw(up($("fMemoDate").value))
     };
   }
 
   /* ---------- deed text (format of HSVP Form 'D', Regulation 20) ---------- */
   function blocks(d) {
-    var amt = d.total ? "Rs. " + words(d.total) + " ONLY [" + inr(d.total) + "/-]" : "Rs. ____________________ [________/-]";
+    var amt = Bw(d.total ? "Rs. " + words(d.total) + " ONLY [" + inr(d.total) + "/-]" : "Rs. ____________________ [________/-]");
     var B = [];
     var p = function (text, o) { o = o || {}; o.text = text; B.push(o); };
     if (d.space) B.push({ space: true });
     p("FORM ‘D’", { align: "center", bold: true, u: true });
     p("[See Regulation 20]", { align: "center" });
     p("DEED OF CONVEYANCE OF BUILDING/SITE SOLD BY ALLOTMENT", { align: "center", bold: true, u: true, gap: 10 });
-    p("Total cost Rs. " + (d.total ? inr(d.total) : "________") + "/-", { bold: true });
+    p("Total cost " + Bw("Rs. " + (d.total ? inr(d.total) : "________") + "/-"), { bold: true });
     p("Stamp Duty Paid: Rs " + (d.duty ? inr(d.duty) : "________") + "/-", { bold: true, gap: 10 });
     p("DEED OF CONVEYANCE OF BUILDING/SITE SOLD BY ALLOTMENT.", { bold: true, align: "justify" });
     p("This deed of conveyance made the ____ day of _________, " + d.year + " between the Haryana Shehri Vikas Pradhikaran acting through the Estate Officer (hereinafter called the vendor) of the one part and " + d.tr + " (hereinafter called the Transferee) of the other part.", { bold: true, align: "justify" });
@@ -189,7 +193,7 @@
   function auctionBlocks(d) {
     var B = [];
     var p = function (text, o) { o = o || {}; o.text = text; B.push(o); };
-    var rs = function (n) { return n ? "Rs. " + inr(n) + "/- (Rupees " + words(n) + " only)" : "Rs. ________/- (Rupees ______________________________ only)"; };
+    var rs = function (n) { return Bw(n ? "Rs. " + inr(n) + "/- (Rupees " + words(n) + " only)" : "Rs. ________/- (Rupees ______________________________ only)"); };
     var memo = d.memoNo || "_________________________________________________";
     var memoDt = d.memoDate || "______________";
     if (d.space) B.push({ space: true });
@@ -238,16 +242,16 @@
   /* ---------- supplementary deed of conveyance (enhanced compensation) ---------- */
   function suppBlocks(d) {
     var B = [], p = function (text, o) { o = o || {}; o.text = text; B.push(o); };
-    var rs = function (n) { return n ? "Rs. " + inr(n) + "/- (Rs. " + words(n) + " Only)" : "Rs. ________/- (Rs. ______________________________ Only)"; };
-    var r0 = function (n) { return n ? "Rs. " + inr(n) + "/-" : "Rs. ________/-"; };
-    var plot = "plot No. " + d.plotNo + " Sector " + d.sector + ", " + d.city.charAt(0) + d.city.slice(1).toLowerCase();
-    var city = d.city.charAt(0) + d.city.slice(1).toLowerCase();
+    var rs = function (n) { return Bw(n ? "Rs. " + inr(n) + "/- (Rs. " + words(n) + " Only)" : "Rs. ________/- (Rs. ______________________________ Only)"); };
+    var r0 = function (n) { return Bw(n ? "Rs. " + inr(n) + "/-" : "Rs. ________/-"); };
+    var city = d.cityT;
+    var plot = "plot No. " + d.plotNo + " Sector " + d.sector + ", " + city;
     if (d.space) B.push({ space: true });
     p("SUPPLEMENTARY DEED OF CONVEYANCE", { align: "center", bold: true, u: true, gap: 10 });
     p("Stamp Duty " + r0(d.duty), { align: "center", bold: true, gap: 10 });
     p("Enhancement Cost " + r0(d.enh), { bold: true, gap: 12 });
-    p("This supplementary deed of conveyance made the ________ day of ________, " + d.year + " between the Haryana Shehri Vikas Pradhikaran acting through the Estate Officer, " + city + " (hereinafter called the vendor) of the one part and " + d.ps.map(function (o) { return o.n + " " + o.r; }).join(" AND ") + " (the Transferee" + (d.joint ? "s" : "") + ") of the other part.", { align: "justify" });
-    p("Whereas by a Deed of Conveyance dated " + (d.pDate || "_________") + " and made by " + d.tr + " as are parties hereto and in the same order (hereinafter called \u201cthe principal deed of conveyance\u201d) the vendor transferred to the purchaser/transferee " + plot + " measuring " + d.area + " sq. meters and the principal deed of conveyance has been registered in the office of Sub Registrar, " + city + " vide vasika No. " + (d.vasika || "________") + " dated " + (d.vDate || "__________"), { align: "justify" });
+    p("This supplementary deed of conveyance made the ________ day of ________, " + d.year + " between the Haryana Shehri Vikas Pradhikaran acting through the Estate Officer, " + city + " (hereinafter called the vendor) of the one part and " + Bw(d.ps.map(function (o) { return o.n + " " + o.r; }).join(" AND ")) + " (the Transferee" + (d.joint ? "s" : "") + ") of the other part.", { align: "justify" });
+    p("Whereas by a Deed of Conveyance dated " + (d.pDate || "_________") + " and made by " + d.tr + " as are parties hereto and in the same order (hereinafter called \u201cthe principal deed of conveyance\u201d) the vendor transferred to the purchaser/transferee " + plot + " measuring " + d.area + " sq. meters and the principal deed of conveyance has been registered in the office of Sub Registrar, " + city + " vide vasika No. " + (d.vasika || "________") + " dated " + (d.pDate || "__________"), { align: "justify" });
     p("AND WHEREAS the deed of conveyance of aforesaid " + plot + " as executed on the initial cost i.e. " + rs(d.init) + " without the cost of enhance compensation i.e. " + rs(d.enh) + " and registered in the Sub- registrar office as referred in the above para. Now the cost of " + plot + " becomes " + rs(d.init && d.enh ? d.total : 0) + " including the enhanced compensation amount.", { align: "justify" });
     p("Now these presents witness and the parties hereto hereby agree as follows :-", { align: "justify" });
     p("That the principal deed of conveyance shall be so read and construed as if :-", { num: "1.", align: "justify" });
@@ -279,7 +283,7 @@
     p("From:-", { gap: 10 });
     d.groups.forEach(function (g, gi) {
       g.ps.forEach(function (o, i) { if (i || gi) p("AND", { gap: 2 }); p(o.n, { bold: true, gap: 2 }); p(o.r, { bold: true, gap: 2 }); });
-      p(g.ro, { gap: gi === d.groups.length - 1 ? 22 : 6 });
+      p(Bw(g.ro), { gap: gi === d.groups.length - 1 ? 22 : 6 });
     });
     p("To", { gap: 2 });
     p("The Estate Officer,", { gap: 2 });
@@ -289,15 +293,15 @@
     p("Sir,", { bold: true, gap: 10 });
     p((d.joint ? "We are the owners of " : "I am the owner of ") + plot + ". " + (d.joint ? "We want" : "I want") +
       " to make deed of conveyance of above said plot. So, " + (d.joint ? "we" : "I") + " may be issued the Deed of Conveyance of the same plot.", { align: "justify", gap: 18 });
-    p("Cost of Plot – Rs. " + (d.total ? inr(d.total) : "________") + "/-", { gap: 4 });
-    p("Stamp Duty – Rs. " + (d.duty ? inr(d.duty) : "________") + "/-", { gap: 22 });
+    p("Cost of Plot – " + Bw("Rs. " + (d.total ? inr(d.total) : "________") + "/-"), { gap: 4 });
+    p("Stamp Duty – " + Bw("Rs. " + (d.duty ? inr(d.duty) : "________") + "/-"), { gap: 22 });
     p("Thanking You.", { align: "center", gap: 10 });
     p("REGARDS", { align: "right", gap: 60, grp: "sg" });
     d.groups.forEach(function (g, gi) {
       g.ps.forEach(function (o) { p(o.n, { sig: true, bold: true, gap: 2, grp: "sg" }); p(o.r, { sig: true, bold: true, gap: 2, grp: "sg" }); });
-      p(g.ro, { sig: true, gap: gi === d.groups.length - 1 ? 2 : 8, grp: "sg" });
+      p(Bw(g.ro), { sig: true, gap: gi === d.groups.length - 1 ? 2 : 8, grp: "sg" });
     });
-    if (d.phone) p("Mobile: " + d.phone, { sig: true, grp: "sg" });
+    if (d.phone) p("Mobile: " + Bw(d.phone), { sig: true, grp: "sg" });
     return B;
   }
   var KIND = {
@@ -329,7 +333,7 @@
       if (b.space) { h += ESTAMP ? '<div class="dp-space is-stamp">E-stamp will be placed here in the PDF<br><small>' + esc(ESTAMP.name) + '</small></div>' : '<div class="dp-space">Space left for e-stamp paper details</div>'; return; }
       var cls = "dp-p" + (b.bold ? " b" : "") + (b.u ? " u" : "") + (b.align ? " a-" + b.align : "") + (b.num ? " has-num" : "") + (b.indent ? " ind" : "") + (b.sig ? " sig" : "");
       h += '<p class="' + cls + '"' + (b.gap != null ? ' style="margin-bottom:' + (b.gap * 0.9) + 'px"' : "") + ">" +
-        (b.num ? '<span class="n">' + esc(b.num) + "</span>" : "") + esc(b.text) + "</p>";
+        (b.num ? '<span class="n">' + esc(b.num) + "</span>" : "") + esc(b.text).replace(/\u0001/g, "<b>").replace(/\u0002/g, "</b>") + "</p>";
     });
     preview.innerHTML = h;
   }
@@ -451,20 +455,45 @@
     function gapOf(b) { return (b.gap != null ? b.gap : 8) * sc; }
     function newPage() { doc.addPage(); page++; y = M; }
     function tw(w) { return doc.getStringUnitWidth(w, NK) * doc.internal.getFontSize() / doc.internal.scaleFactor; }
-    function line(words, x, width, justify, bold) {
-      doc.setFont(F, bold ? "bold" : "normal");
-      if (!justify || words.length < 2) { doc.text(words.join(" "), x, y); return; }
-      var wsum = 0; words.forEach(function (w) { wsum += tw(w); });
-      var gap = (width - wsum) / (words.length - 1), cx = x;
-      words.forEach(function (w) { doc.text(w, cx, y); cx += tw(w) + gap; });
+    /* a paragraph becomes words; each word is a list of pieces { t, b } so part of a line can be bold */
+    function toWords(b) {
+      var out = [], cur = [], bold = false, buf = "";
+      var push = function () { if (buf) { cur.push({ t: buf, b: b.bold || bold }); buf = ""; } };
+      var endWord = function () { push(); if (cur.length) out.push(cur); cur = []; };
+      String(b.text).replace(/\s+/g, " ").split("").forEach(function (ch) {
+        if (ch === "\u0001") { push(); bold = true; } else if (ch === "\u0002") { push(); bold = false; }
+        else if (ch === " ") endWord(); else buf += ch;
+      });
+      endWord();
+      return out;
     }
+    function ww(w) { var s = 0; w.forEach(function (p) { doc.setFont(F, p.b ? "bold" : "normal"); s += tw(p.t); }); return s; }
+    function spaceW() { doc.setFont(F, "normal"); return tw(" "); }
     doc.setFontSize(FS);
     function geo(b) {
       if (b.sig) return { x: MX + CW * 0.42, w: CW * 0.58 };
       if (b.num || b.indent) return { x: MX + NUMW, w: CW - NUMW };
       return { x: MX, w: CW };
     }
-    function split(b) { doc.setFont(F, b.bold ? "bold" : "normal"); return doc.splitTextToSize(b.text.replace(/\s+/g, " "), geo(b).w, NK); }
+    function split(b) {
+      var width = geo(b).w, sp = spaceW(), lines = [], cur = [], cw = 0;
+      toWords(b).forEach(function (w) {
+        var wl = ww(w);
+        if (cur.length && cw + sp + wl > width) { lines.push(cur); cur = []; cw = 0; }
+        cw += (cur.length ? sp : 0) + wl; cur.push(w);
+      });
+      if (cur.length) lines.push(cur);
+      return lines.length ? lines : [[]];
+    }
+    function drawLine(ws, b, x, width, last) {
+      var sum = 0, sp = spaceW(); ws.forEach(function (w) { sum += ww(w); });
+      var justify = b.align === "justify" && !last && ws.length > 1;
+      var gap = justify ? (width - sum) / (ws.length - 1) : sp, lw = sum + sp * Math.max(0, ws.length - 1);
+      var cx = b.align === "center" ? W / 2 - lw / 2 : b.align === "right" ? MX + CW - lw : x;
+      var sx = cx;
+      ws.forEach(function (w) { w.forEach(function (p) { doc.setFont(F, p.b ? "bold" : "normal"); doc.text(p.t, cx, y); cx += tw(p.t); }); cx += gap; });
+      return { sx: sx, lw: justify ? width : lw };
+    }
     var curGrp = null;
     BL.forEach(function (b, bi) {
       if (b.space) { var sb = kindDeed && stampBox(); y = sb ? Math.max(M, ST_TOP + sb.h + 16) : y + 260; return; }
@@ -481,13 +510,8 @@
         if (y + LH > H - M) newPage();
         if (i === 0 && b.num) { doc.setFont(F, b.bold ? "bold" : "normal"); doc.text(b.num, MX, y + FS); }
         var yy = y; y += FS;
-        if (b.align === "center") { doc.setFont(F, b.bold ? "bold" : "normal"); doc.text(ln, W / 2, y, { align: "center" }); }
-        else if (b.align === "right") { doc.setFont(F, b.bold ? "bold" : "normal"); doc.text(ln, MX + CW, y, { align: "right" }); }
-        else line(ln.split(" "), x, width, b.align === "justify" && i < lines.length - 1, b.bold);
-        if (b.u) {
-          var uw = tw(ln), sx = b.align === "center" ? W / 2 - uw / 2 : x;
-          doc.setLineWidth(0.6); doc.line(sx, y + 1.5, sx + uw, y + 1.5);
-        }
+        var dl = drawLine(ln, b, x, width, i === lines.length - 1);
+        if (b.u) { doc.setLineWidth(0.6); doc.line(dl.sx, y + 1.5, dl.sx + dl.lw, y + 1.5); }
         y = yy + LH;
       });
       y += gapOf(b);
@@ -532,7 +556,10 @@
         var after = Math.round((b.gap != null ? b.gap : 8) * 20 * sc);
         var ind = b.num ? '<w:ind w:left="567" w:hanging="567"/>' : b.indent ? '<w:ind w:left="567"/>' : b.sig ? '<w:ind w:left="' + Math.round((11906 - 2 * K.wMx) * 0.42) + '"/>' : "";
         body += '<w:p><w:pPr>' + keep + '<w:jc w:val="' + jc + '"/><w:spacing w:after="' + after + '" w:line="' + K.wLine + '" w:lineRule="auto"/>' + ind + "</w:pPr>" +
-          (b.num ? run(b.num, b.bold) + "<w:r><w:tab/></w:r>" : "") + run(b.text, b.bold, b.u) + "</w:p>";
+          (b.num ? run(b.num, b.bold) + "<w:r><w:tab/></w:r>" : "") + String(b.text).split(/([\u0001\u0002])/).reduce(function (a, t) {
+            if (t === "\u0001") a.on = true; else if (t === "\u0002") a.on = false; else if (t) a.h += run(t, b.bold || a.on, b.u);
+            return a;
+          }, { h: "", on: false }).h + "</w:p>";
       });
       var NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
       var docXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ' + NS + "><w:body>" + body +
