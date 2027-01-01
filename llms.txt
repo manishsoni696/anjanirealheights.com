@@ -22,7 +22,7 @@ Sector 14, Sector 14 Part-2, Sector 33, Sector 1-4, Sector 9-11, Sector 13, PLA,
 - Google Maps profile: https://www.google.com/maps?cid=1936888402260431837
 
 ## Free tools and resources
-- [Hisar sector and colony maps](https://anjanirealheights.com/maps/): 52 HSVP sector, colony and commercial layout maps
+- [Hisar sector and colony maps](https://anjanirealheights.com/maps/): 79 HSVP sector, colony and commercial layout maps
 - [Hisar collector rates](https://anjanirealheights.com/collector-rates/)
 - [HSVP transfer fees](https://anjanirealheights.com/hsvp-transfer-fees/): based on HSVP order dated 05.12.2020, all Haryana zones
 - [Conveyance deed generator](https://anjanirealheights.com/conveyance-deed/): HSVP conveyance deed (allotment or e-auction) and forwarding letter, prepared in the browser
