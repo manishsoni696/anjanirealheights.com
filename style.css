@@ -101,6 +101,7 @@ a {
   align-items: center;
   gap: 12px;
   text-decoration: none;
+  flex-shrink: 0;
 }
 
 .brand__logo {
@@ -108,6 +109,7 @@ a {
   height: auto;
   object-fit: contain;
   border: none;
+  flex-shrink: 0;
 }
 
 .brand__text {
@@ -164,6 +166,7 @@ a {
 .header__cta {
   display: flex;
   gap: 12px;
+  flex-shrink: 0;
 }
 
 .chip {
@@ -2495,7 +2498,7 @@ i.ico svg {
 }
 .office-slider .office-slide.is-active { opacity: 1; }
 .office-dots {
-  position: absolute; top: 2px; right: 6px; display: flex; z-index: 2;
+  position: absolute; top: 6px; left: 10px; display: flex; z-index: 2;
 }
 /* the button is 32px so it is easy to tap; the small dot is drawn inside it */
 .office-dot {
@@ -2606,4 +2609,55 @@ a.hero__image-overlay:hover .hero__image-title { text-decoration: underline; }
 }
 @media (min-width: 769px) and (max-width: 1024px) {
   .services-grid, .why-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* Tablet header fix: switch to compact hamburger header up to 900px so logo/CTAs never squash */
+@media (max-width: 968px) {
+  .waFloat {
+    width: 52px;
+    height: 52px;
+    right: 16px;
+    bottom: 16px;
+    font-size: 28px;
+  }
+}
+
+@media (max-width: 900px) {
+  .header__inner { padding: 10px 20px; gap: 10px; flex-wrap: nowrap; }
+  .brand { flex: 1 1 auto; min-width: 0; }
+  .brand__logo { width: 84px; flex-shrink: 0; }
+  .mobile-menu-toggle {
+    display: block;
+    order: 3;
+    min-width: 44px;
+    min-height: 44px;
+    margin-right: -8px;
+  }
+  .nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: var(--white);
+    flex-direction: column;
+    padding: 20px;
+    box-shadow: var(--shadow-md);
+    gap: 15px;
+  }
+  .nav.active { display: flex; }
+  .nav a { padding: 12px 10px; min-height: 44px; display: flex; align-items: center; }
+  .header__cta { flex-direction: row; width: auto; gap: 8px; order: 2; flex-shrink: 0; }
+  .header__cta .chip {
+    gap: 0;
+    width: 42px;
+    height: 42px;
+    min-height: 42px;
+    padding: 0;
+    justify-content: center;
+    font-size: 0;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .header__cta .chip i.ico { font-size: 18px; }
 }

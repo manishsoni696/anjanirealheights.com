@@ -2,3 +2,7 @@
 # files for up to 7 days; a redirect runs first, so these links end in a 404.
 /docs/* /removed 302
 /.claude/* /removed 302
+/maps/mela-ground-sector-31 /maps/mela-ground-sector-21 301
+/maps/mela-ground-sector-31.html /maps/mela-ground-sector-21 301
+/assets/maps/hd/06-mela-ground-sector-31.webp /assets/maps/hd/06-mela-ground-sector-21.webp 301
+/assets/maps/thumbs/06-mela-ground-sector-31.webp /assets/maps/thumbs/06-mela-ground-sector-21.webp 301

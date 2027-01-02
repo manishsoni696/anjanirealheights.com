@@ -272,8 +272,8 @@ table.rates mark { background: #ffe58a; padding: 0 1px; }
 }
 /* header nav: keep labels on one line */
 .nav a { white-space: nowrap; }
-@media (min-width: 769px) and (max-width: 1240px) { .nav { gap: 18px; } .nav a { font-size: 13.5px; } }
-@media (min-width: 769px) and (max-width: 1100px) { .header .brand__text { display: none; } .nav { gap: 14px; } .nav a i { display: none; } }
+@media (min-width: 901px) and (max-width: 1240px) { .nav { gap: 18px; } .nav a { font-size: 13.5px; } }
+@media (min-width: 901px) and (max-width: 1100px) { .header .brand__text { display: none; } .nav { gap: 14px; } .nav a i { display: none; } }
 .fee-one { margin-top: 16px; }
 .fee-zones { margin-top: 16px; padding-bottom: 14px; }
 .zone-table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
@@ -387,15 +387,15 @@ table.rates mark { background: #ffe58a; padding: 0 1px; }
 .nav-dd__menu { display: none; position: absolute; top: 100%; left: 50%; transform: translateX(-50%); padding-top: 14px; min-width: 210px; z-index: 1001; }
 .nav-dd__menu::before { content: ""; position: absolute; inset: 14px 0 0; background: var(--white); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow-md); }
 .nav-dd.open .nav-dd__menu { display: block; }
-@media (hover: hover) and (min-width: 769px) { .nav-dd:hover .nav-dd__menu { display: block; } .nav-dd:hover .nav-dd__caret { transform: rotate(180deg); } }
+@media (hover: hover) and (min-width: 901px) { .nav-dd:hover .nav-dd__menu { display: block; } .nav-dd:hover .nav-dd__caret { transform: rotate(180deg); } }
 .nav .nav-dd__menu a { position: relative; display: block; padding: 10px 16px; font-size: 14px; font-weight: 600; color: var(--text); overflow: visible; }
 .nav .nav-dd__menu a:first-child { margin-top: 6px; }
 .nav .nav-dd__menu a:last-child { margin-bottom: 6px; }
 .nav .nav-dd__menu a::after { display: none; }
 .nav .nav-dd__menu a:hover, .nav .nav-dd__menu a[aria-current="page"] { color: var(--primary); background: #f0f6fb; }
-@media (min-width: 769px) and (max-width: 1240px) { .nav-dd__btn { font-size: 13.5px; } }
-@media (min-width: 769px) and (max-width: 1100px) { .nav-dd__btn i { display: none; } }
-@media (max-width: 768px) {
+@media (min-width: 901px) and (max-width: 1240px) { .nav-dd__btn { font-size: 13.5px; } }
+@media (min-width: 901px) and (max-width: 1100px) { .nav-dd__btn i { display: none; } }
+@media (max-width: 900px) {
   .nav-dd { width: 100%; }
   .nav-dd__btn { width: 100%; justify-content: center; padding: 15px 10px; min-height: 44px; }
   .nav-dd__menu { position: static; transform: none; padding: 4px 0; min-width: 0; max-width: 300px; margin: 0 auto; background: #f3f7fb; border-radius: 12px; }
